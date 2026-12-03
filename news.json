@@ -2,6 +2,58 @@
  "updated": "2026-12-03",
  "items": [
   {
+   "id": "v-24bf164b",
+   "date": "2026-12-02",
+   "title": "Во Дојран почна 29. симпозиум на Македонското археолошко друштво",
+   "summary": "Во Дојран од 2 до 4 декември се одржува 29. симпозиум на Македонското археолошко друштво, на кој повеќе од 50 археолози од земјава и од странство ги претставуваат годинешните истражувања и откритија.",
+   "body": [
+    "Во хотелот „Истатов“ во Дојран од 2 до 4 декември 2026 година се одржува 29. симпозиум на Македонското археолошко друштво. На собирот археолозите ги претставуваат истражувањата и откритијата од годинава, а учествуваат повеќе од 50 археолози од земјава и неколкумина од странство.",
+    "Симпозиумот е отворен на 2 декември во 13 часот со свечен коктел, а првото предавање, во 15 часот, е посветено на кварцот и изборот на техниката во Голема Пешт."
+   ],
+   "fulltext": [
+    "Во хотелот „Истатов“ во Дојран од денеска до петок ќе се одржи 29. симпозиум на Македонското археолошко друштво. На собирот археолозите ќе претстават истражувањата и откритијата од годинава. Ќе учествуваат повеќе од 50 археолози од земјава и неколкумина од странство.",
+    "Симпозиумот ќе биде отворен денеска во 13 часот со свечен коктел. Првото предавање е во 15 часот на тема: „Кварцот и изборот на техниката во Голема Пешт“ на Благоја Китановски и Лилјана Шаламанов-Коробар. Следуваат излагањата на Елена Стојанова-Канзурова, Гоце Наумов, Ана Ѓучичиќ, Перо Синадиновски, Елена Ивановиќ, Зоран Рујак и многу други."
+   ],
+   "facts": [
+    "Настан: 29. симпозиум на Македонското археолошко друштво",
+    "Место: хотел „Истатов“, Дојран",
+    "Датум: 2–4 декември 2026",
+    "Учесници: повеќе од 50 археолози од земјава и од странство"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/10/koroshishta-2026-7-2.jpg",
+     "caption": ""
+    }
+   ],
+   "category": "Конференции и предавања",
+   "institution": "Македонско археолошко друштво",
+   "place": "Дојран",
+   "site": "",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/tridneven-simpozium-na-makedonskoto/",
+   "source_type": "web",
+   "en": {
+    "title": "The 29th Symposium of the Macedonian Archaeological Association opens in Dojran",
+    "summary": "The 29th Symposium of the Macedonian Archaeological Association is being held in Dojran from 2 to 4 December, with more than 50 archaeologists from the country and abroad presenting this year's research and discoveries.",
+    "body": [
+     "The 29th Symposium of the Macedonian Archaeological Association is being held at the Istatov Hotel in Dojran from 2 to 4 December 2026. At the meeting archaeologists are presenting this year's research and discoveries; more than 50 archaeologists from the country and several from abroad are taking part.",
+     "The symposium opened on 2 December at 1 pm with a reception, and the first lecture, at 3 pm, is devoted to quartz and the choice of technique at Golema Pešt."
+    ],
+    "fulltext": [
+     "From today until Friday, the 29th Symposium of the Macedonian Archaeological Association will be held at the Istatov Hotel in Dojran. At the meeting, archaeologists will present this year's research and discoveries. More than 50 archaeologists from the country and several from abroad will take part.",
+     "The symposium will be opened today at 1 pm with a formal reception. The first lecture is at 3 pm, on the subject “Quartz and the choice of technique at Golema Pešt”, by Blagoja Kitanoski and Ljiljana Šalamanov-Korobar. It will be followed by papers by Elena Stojanova-Kanzurova, Goce Naumov, Ana Ǵučičić, Pero Sinadinovski, Elena Ivanović, Zoran Rujak and many others."
+    ],
+    "place": "Dojran",
+    "site": "",
+    "institution": "Macedonian Archaeological Association",
+    "source_name": "Umno.mk",
+    "captions": [
+     ""
+    ]
+   }
+  },
+  {
    "id": "v-7c7b8c50",
    "date": "2026-11-30",
    "title": "Националниот археолошки музеј ја освои регионалната награда за музејски сувенир",
