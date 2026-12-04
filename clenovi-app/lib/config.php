@@ -33,7 +33,7 @@ return [
     'fee_currency'  => 'МКД',
 
     // setup.php работи само додека ова е true и додека нема ниту еден администратор.
-    'setup_enabled' => true,
+    'setup_enabled' => false,
 
     // Безбедност
     'session_name'        => 'mad_clen',

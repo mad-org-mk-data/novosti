@@ -94,7 +94,18 @@ function admin_list(): void {
           <td><a href="admin.php?p=member&id=<?= (int)$m['id'] ?>"><strong><?= h($m['last_name'] . ' ' . $m['first_name']) ?></strong></a><br><span class="small muted"><?= h($m['email'] ?: 'нема е-пошта') ?></span></td>
           <td><?= h(cat_label($m['category'])) ?><?= (int)$m['is_admin'] ? ' <span class="tag">админ</span>' : '' ?></td>
           <td><span class="pill <?= h($st['code']) ?>"><?= h(st_label($st)) ?></span></td>
-          <td><?= $st['payment'] ? fmt_date($st['payment']['paid_on']) . ' · ' . h(fmt_money($st['payment']['amount'])) : '—' ?></td>
+          <td><?php if ($st['payment']): ?><?= fmt_date($st['payment']['paid_on']) ?> · <?= h(fmt_money($st['payment']['amount'])) ?>
+            <?php elseif ($st['code'] !== 'inactive' && empty($st['exempt'])): ?>
+            <details class="qpay"><summary>+ Евидентирај уплата</summary>
+              <form method="post" action="admin.php?p=pay" class="qpay-form">
+                <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="back" value="list">
+                <label>Платено на<input type="date" name="paid_on" value="<?= date('Y-m-d') ?>" required></label>
+                <label>Износ<input type="number" name="amount" min="0" step="1" value="<?= in_array($m['category'], ['student', 'penzioner'], true) ? '' : (int)cfg('fee_default') ?>"></label>
+                <label>Начин<select name="method"><option value="bank">Банка</option><option value="cash">Во готово</option><option value="other">Друго</option></select></label>
+                <button class="btn gold" type="submit">Зачувај – <?= $year ?></button>
+              </form>
+            </details>
+            <?php else: ?>—<?php endif; ?></td>
           <td class="small"><?= $acc === 'yes' ? ($m['last_login'] ? fmt_date($m['last_login']) : 'лозинка поставена') : '<span class="muted">нема лозинка</span>' ?></td>
         </tr>
       <?php endforeach; ?>
@@ -175,7 +186,7 @@ function admin_member(array $A): void {
 
       <?php if (!$new): ?>
       <div>
-        <div class="panel">
+        <div class="panel pay-panel">
           <div class="panel-k">Уплати на членарина</div>
           <table class="tbl">
             <thead><tr><th>Година</th><th>Датум</th><th class="num">Износ</th><th>Начин</th><th></th></tr></thead>
@@ -293,8 +304,8 @@ function admin_pay(array $A): void {
     db()->prepare('INSERT INTO payments(member_id, year, amount, paid_on, method, note, recorded_by) VALUES (?,?,?,?,?,?,?)')
         ->execute([$id, $year, post('amount') !== '' ? (float)post('amount') : null, $paid, $method, post('note') ?: null, $A['id']]);
     audit((int)$A['id'], $id, 'payment_add', "$year · " . post('amount') . " · $paid · $method");
-    flash('Уплатата за ' . $year . ' е евидентирана.');
-    redirect('admin.php?p=member&id=' . $id);
+    flash('Уплатата за ' . $year . ' е евидентирана – ' . member($id)['first_name'] . ' ' . member($id)['last_name'] . '.');
+    redirect(post('back') === 'list' ? 'admin.php?y=' . $year : 'admin.php?p=member&id=' . $id);
 }
 
 function admin_unpay(array $A): void {

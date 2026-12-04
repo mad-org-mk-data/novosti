@@ -337,29 +337,44 @@ function render_card(array $u, array $st, string $photo): void {
     $year = $st['year'];
     $valid = $st['code'] === 'active';
     $nameMain = full_name($u);
+    $en = lang() === 'en';
+    $sealText = $valid ? ($en ? 'MEMBERSHIP PAID · MEMBERSHIP PAID · ' : 'ЧЛЕНАРИНА ПЛАТЕНА · ЧЛЕНАРИНА ПЛАТЕНА · ') : ($en ? 'FEE NOT PAID · FEE NOT PAID · ' : 'НЕПЛАТЕНА ЧЛЕНАРИНА · НЕПЛАТЕНА ЧЛЕНАРИНА · ');
+    $initials = implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $nameMain), 0, 2)));
     ?>
     <div class="mcard <?= $valid ? 'valid' : 'invalid' ?>" id="mcard"
-         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '') ?>"
+         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '—') ?>" data-initials="<?= h($initials) ?>"
          data-cat="<?= h(cat_label($u['category'])) ?>" data-inst="<?= h($u['institution'] ?? '') ?>"
-         data-valid="<?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?>" data-isvalid="<?= $valid ? '1' : '0' ?>"
-         data-since="<?= h($u['joined_year'] ? t('member_since') . ' ' . $u['joined_year'] : '') ?>"
-         data-title="<?= h(t('card')) ?>" data-org="<?= h(t('site')) ?>" data-nolabel="<?= h(t('card_no')) ?>"
+         data-year="<?= (int)$year ?>" data-isvalid="<?= $valid ? '1' : '0' ?>" data-seal="<?= h($sealText) ?>"
+         data-since="<?= h($u['joined_year'] ?: '') ?>" data-sincelabel="<?= h(t('member_since')) ?>"
+         data-title="<?= h(t('card')) ?>" data-org="<?= h(t('site')) ?>" data-org2="<?= h($en ? 'Македонско археолошко друштво' : 'Macedonian Archaeological Association') ?>" data-nolabel="<?= h(t('card_no')) ?>"
          data-photo="<?= h($photo) ?>" data-file="MAD-<?= h(preg_replace('/\W+/u', '-', translit($nameMain))) ?>-<?= $year ?>.png">
-      <div class="mc-top">
+      <div class="mc-meander" aria-hidden="true"></div>
+      <img class="mc-mask" src="assets/mask.png" alt="" aria-hidden="true">
+      <div class="mc-head">
         <img class="mc-logo" src="assets/logo.png" alt="">
-        <div class="mc-org"><span><?= h(t('site')) ?></span><b><?= h(t('card')) ?></b></div>
+        <div class="mc-org"><b><?= h(t('site')) ?></b><span><?= h($en ? 'Македонско археолошко друштво' : 'Macedonian Archaeological Association') ?></span></div>
       </div>
       <div class="mc-body">
-        <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $nameMain), 0, 2)))) ?></span><?php endif; ?></div>
+        <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h($initials) ?></span><?php endif; ?></div>
         <div class="mc-who">
+          <div class="mc-kind"><?= h(t('card')) ?></div>
           <div class="mc-name"><?= h($nameMain) ?></div>
+          <div class="mc-rule" aria-hidden="true"></div>
           <div class="mc-cat"><?= h(cat_label($u['category'])) ?></div>
           <?php if ($u['institution']): ?><div class="mc-inst"><?= h($u['institution']) ?></div><?php endif; ?>
+          <div class="mc-meta">
+            <div><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
+            <?php if ($u['joined_year']): ?><div><span class="mc-k"><?= h(t('member_since')) ?></span><span class="mc-v"><?= (int)$u['joined_year'] ?></span></div><?php endif; ?>
+          </div>
         </div>
-      </div>
-      <div class="mc-foot">
-        <div><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
-        <div class="mc-valid"><?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?></div>
+        <svg class="mc-seal" viewBox="0 0 120 120" role="img" aria-label="<?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?>">
+          <defs><path id="sealpath" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs>
+          <circle cx="60" cy="60" r="57" class="s-ring"/>
+          <circle cx="60" cy="60" r="37" class="s-ring2"/>
+          <text class="s-arc"><textPath href="#sealpath" textLength="292" lengthAdjust="spacingAndGlyphs"><?= h($sealText) ?></textPath></text>
+          <text x="60" y="58" class="s-year" text-anchor="middle"><?= (int)$year ?></text>
+          <text x="60" y="76" class="s-sub" text-anchor="middle"><?= $valid ? '✓' : '—' ?></text>
+        </svg>
       </div>
     </div>
     <?php
