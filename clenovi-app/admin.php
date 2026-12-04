@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+require __DIR__ . '/lib/photos.php';
 boot();
 $ADMIN = require_admin();
 
@@ -231,12 +232,9 @@ function admin_member(array $A): void {
         <div class="panel">
           <div class="panel-k">Фотографија</div>
           <?php if ($m['photo']): ?><img class="adm-photo" src="photo.php?id=<?= (int)$m['id'] ?>&v=<?= h(substr($m['photo'], -10)) ?>" alt=""><?php endif; ?>
-          <form method="post" action="./?p=photo" enctype="multipart/form-data" class="form row">
-            <?= csrf_field() ?><input type="hidden" name="member_id" value="<?= (int)$m['id'] ?>"><input type="hidden" name="back" value="1">
-            <input type="file" name="photo" accept="image/jpeg,image/png" required>
-            <button class="btn line" type="submit">Прикачи</button>
-          </form>
+          <?php render_photo_form((int)$m['id'], (bool)$m['photo'], true); ?>
         </div>
+        <?php crop_dialog(); ?>
 
         <?php if ((int)$m['id'] !== (int)$A['id']): ?>
         <form method="post" action="admin.php?p=delete" class="panel confirm" data-confirm="Трајно да се избрише членот <?= h($m['first_name'] . ' ' . $m['last_name']) ?> со сите уплати? Ова не може да се врати.">
@@ -250,7 +248,7 @@ function admin_member(array $A): void {
       <?php endif; ?>
     </div>
     <?php
-    page_end(['assets/admin.js']);
+    page_end(['assets/admin.js', 'assets/crop.js']);
 }
 
 function admin_save(array $A): void {

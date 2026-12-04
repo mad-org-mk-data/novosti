@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+require __DIR__ . '/lib/photos.php';
 boot();
 
 $p = $_GET['p'] ?? '';
@@ -168,48 +169,13 @@ function action_photo(): void {
     check_csrf();
     $target = (int)$u['id'];
     if (!empty($_POST['member_id']) && (int)$u['is_admin'] === 1) $target = (int)$_POST['member_id'];
-    $ok = save_photo($target, $_FILES['photo'] ?? null);
+    $crop = [(float)($_POST['cx'] ?? -1), (float)($_POST['cy'] ?? -1), (float)($_POST['cs'] ?? -1)];
+    $ok = !empty($_POST['recrop']) ? recrop_photo($target, $crop) : save_photo($target, $_FILES['photo'] ?? null, $crop);
     if ($ok) { audit((int)$u['id'], $target, 'photo'); flash(t('photo_saved')); }
     else flash(t('photo_bad'), 'err');
-    redirect($target === (int)$u['id'] && empty($_POST['back']) ? './#photo' : 'admin.php?p=member&id=' . $target);
-}
-
-function save_photo(int $memberId, ?array $f): bool {
-    if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || $f['size'] > 8 * 1024 * 1024) return false;
-    $info = @getimagesize($f['tmp_name']);
-    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) return false;
-    $name = 'm' . $memberId . '-' . bin2hex(random_bytes(6)) . '.jpg';
-    $dest = data_dir() . '/photos/' . $name;
-    if (function_exists('imagecreatefromjpeg')) {
-        $src = $info[2] === IMAGETYPE_JPEG ? @imagecreatefromjpeg($f['tmp_name']) : @imagecreatefrompng($f['tmp_name']);
-        if (!$src) return false;
-        // ротирање според EXIF (фотографии од телефон)
-        if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-            $ex = @exif_read_data($f['tmp_name']);
-            $o = (int)($ex['Orientation'] ?? 1);
-            if ($o === 3) $src = imagerotate($src, 180, 0);
-            elseif ($o === 6) $src = imagerotate($src, -90, 0);
-            elseif ($o === 8) $src = imagerotate($src, 90, 0);
-        }
-        // исечок 4:5 од средината, 600×750
-        $w = imagesx($src); $hh = imagesy($src);
-        $tw = 600; $th = 750;
-        $r = max($tw / $w, $th / $hh);
-        $cw = (int)round($tw / $r); $ch = (int)round($th / $r);
-        $cx = (int)max(0, ($w - $cw) / 2); $cy = (int)max(0, ($hh - $ch) / 3);
-        $dst = imagecreatetruecolor($tw, $th);
-        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
-        imagecopyresampled($dst, $src, 0, 0, $cx, $cy, $tw, $th, $cw, $ch);
-        imagejpeg($dst, $dest, 86);
-    } else {
-        if ($info[2] !== IMAGETYPE_JPEG) return false;
-        move_uploaded_file($f['tmp_name'], $dest);
-    }
-    @chmod($dest, 0600);
-    $old = member($memberId)['photo'] ?? null;
-    db()->prepare("UPDATE members SET photo = ?, updated_at = datetime('now') WHERE id = ?")->execute([$name, $memberId]);
-    if ($old && preg_match('/^[\w.-]+$/', $old)) @unlink(data_dir() . '/photos/' . $old);
-    return true;
+    $back = $target === (int)$u['id'] && empty($_POST['back']) ? './#photo' : 'admin.php?p=member&id=' . $target;
+    if (!empty($_POST['ajax'])) { header('Content-Type: application/json'); echo json_encode(['ok' => $ok, 'back' => $back]); exit; }
+    redirect($back);
 }
 
 // ------------------------------------------------------------------
@@ -308,12 +274,7 @@ function page_home(): void {
 
         <div class="panel" id="photo">
           <div class="panel-k"><?= h(t('photo')) ?></div>
-          <form method="post" action="./?p=photo" enctype="multipart/form-data" class="form row">
-            <?= csrf_field() ?>
-            <input type="file" name="photo" accept="image/jpeg,image/png" required>
-            <button class="btn line" type="submit"><?= h($u['photo'] ? t('photo_change') : t('photo_add')) ?></button>
-          </form>
-          <p class="small muted"><?= h(t('photo_help')) ?></p>
+          <?php render_photo_form((int)$u['id'], (bool)$u['photo'], false); ?>
         </div>
 
         <div class="panel" id="account">
@@ -329,53 +290,30 @@ function page_home(): void {
         </div>
       </div>
     </section>
+    <?php crop_dialog(); ?>
     <?php
-    page_end(['assets/card.js']);
+    page_end(['assets/card.js', 'assets/crop.js']);
 }
 
 function render_card(array $u, array $st, string $photo): void {
     $year = $st['year'];
-    $valid = $st['code'] === 'active';
+    $code = $st['code'];
+    $valid = $code === 'active';
     $nameMain = full_name($u);
-    $en = lang() === 'en';
-    $sealText = $valid ? ($en ? 'MEMBERSHIP PAID · MEMBERSHIP PAID · ' : 'ЧЛЕНАРИНА ПЛАТЕНА · ЧЛЕНАРИНА ПЛАТЕНА · ') : ($en ? 'FEE NOT PAID · FEE NOT PAID · ' : 'НЕПЛАТЕНА ЧЛЕНАРИНА · НЕПЛАТЕНА ЧЛЕНАРИНА · ');
+    $status = $code === 'inactive' ? t('fee_inactive') : (!empty($st['exempt']) ? t('st_exempt') : ($valid ? t('fee_paid', $year) : t('fee_unpaid', $year)));
     $initials = implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $nameMain), 0, 2)));
     ?>
     <div class="mcard <?= $valid ? 'valid' : 'invalid' ?>" id="mcard"
-         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '—') ?>" data-initials="<?= h($initials) ?>"
-         data-cat="<?= h(cat_label($u['category'])) ?>" data-inst="<?= h($u['institution'] ?? '') ?>"
-         data-year="<?= (int)$year ?>" data-isvalid="<?= $valid ? '1' : '0' ?>" data-seal="<?= h($sealText) ?>"
-         data-since="<?= h($u['joined_year'] ?: '') ?>" data-sincelabel="<?= h(t('member_since')) ?>"
-         data-title="<?= h(t('card')) ?>" data-org="<?= h(t('site')) ?>" data-org2="<?= h($en ? 'Македонско археолошко друштво' : 'Macedonian Archaeological Association') ?>" data-nolabel="<?= h(t('card_no')) ?>"
+         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '—') ?>" data-nolabel="<?= h(t('card_no')) ?>"
+         data-status="<?= h($status) ?>" data-isvalid="<?= $valid ? '1' : '0' ?>" data-initials="<?= h($initials) ?>"
          data-photo="<?= h($photo) ?>" data-file="MAD-<?= h(preg_replace('/\W+/u', '-', translit($nameMain))) ?>-<?= $year ?>.png">
-      <div class="mc-meander" aria-hidden="true"></div>
-      <img class="mc-mask" src="assets/mask.png" alt="" aria-hidden="true">
-      <div class="mc-head">
-        <img class="mc-logo" src="assets/logo.png" alt="">
-        <div class="mc-org"><b><?= h(t('site')) ?></b><span><?= h($en ? 'Македонско археолошко друштво' : 'Macedonian Archaeological Association') ?></span></div>
+      <img class="mc-wm" src="assets/logo-long.png" alt="" aria-hidden="true">
+      <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h($initials) ?></span><?php endif; ?></div>
+      <div class="mc-text">
+        <div class="mc-name"><?= h($nameMain) ?></div>
+        <div class="mc-no"><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
       </div>
-      <div class="mc-body">
-        <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h($initials) ?></span><?php endif; ?></div>
-        <div class="mc-who">
-          <div class="mc-kind"><?= h(t('card')) ?></div>
-          <div class="mc-name"><?= h($nameMain) ?></div>
-          <div class="mc-rule" aria-hidden="true"></div>
-          <div class="mc-cat"><?= h(cat_label($u['category'])) ?></div>
-          <?php if ($u['institution']): ?><div class="mc-inst"><?= h($u['institution']) ?></div><?php endif; ?>
-          <div class="mc-meta">
-            <div><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
-            <?php if ($u['joined_year']): ?><div><span class="mc-k"><?= h(t('member_since')) ?></span><span class="mc-v"><?= (int)$u['joined_year'] ?></span></div><?php endif; ?>
-          </div>
-        </div>
-        <svg class="mc-seal" viewBox="0 0 120 120" role="img" aria-label="<?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?>">
-          <defs><path id="sealpath" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs>
-          <circle cx="60" cy="60" r="57" class="s-ring"/>
-          <circle cx="60" cy="60" r="37" class="s-ring2"/>
-          <text class="s-arc"><textPath href="#sealpath" textLength="292" lengthAdjust="spacingAndGlyphs"><?= h($sealText) ?></textPath></text>
-          <text x="60" y="58" class="s-year" text-anchor="middle"><?= (int)$year ?></text>
-          <text x="60" y="76" class="s-sub" text-anchor="middle"><?= $valid ? '✓' : '—' ?></text>
-        </svg>
-      </div>
+      <div class="mc-status"><span class="mc-dot"></span><?= h($status) ?></div>
     </div>
     <?php
 }

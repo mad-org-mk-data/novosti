@@ -5,7 +5,7 @@ declare(strict_types=1);
 // МАД – членски простор: заеднички функции
 // ---------------------------------------------------------------
 
-const MAD_VERSION = '1.1';
+const MAD_VERSION = '1.2';
 date_default_timezone_set('Europe/Skopje');
 
 $GLOBALS['CFG'] = require __DIR__ . '/config.php';
@@ -124,6 +124,8 @@ function migrate(PDO $pdo): void {
         at INTEGER NOT NULL
     )");
     $pdo->exec("CREATE INDEX IF NOT EXISTS ix_att ON attempts(k, at)");
+    $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
+    if (!in_array('photo_orig', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN photo_orig TEXT');
 }
 
 function audit(?int $actor, ?int $member, string $action, string $details = ''): void {
