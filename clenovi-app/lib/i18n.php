@@ -95,6 +95,17 @@ function t(string $k, ...$a): string {
         'zoom'            => ['Зум', 'Zoom'],
         'cancel'          => ['Откажи', 'Cancel'],
         'saving'          => ['Се зачувува…', 'Saving…'],
+        'show_qr'         => ['Покажи QR код', 'Show QR code'],
+        'show_card'       => ['Покажи ја картичката', 'Show the card'],
+        'scan_verify'     => ['Скенирајте за проверка на членството', 'Scan to verify membership'],
+        'verify_title'    => ['Проверка на членството', 'Membership check'],
+        'qr_help'         => ['Кодот води до страница на mad.org.mk што покажува дали членството е активно. Кој ќе го скенира, ги гледа само името, бројот, фотографијата и статусот.', 'The code opens a page on mad.org.mk that shows whether the membership is active. Whoever scans it sees only the name, number, photo and status.'],
+        'v_unknown'       => ['Непозната картичка', 'Unknown card'],
+        'v_unknown_text'  => ['Овој QR код не одговара на ниту една важечка членска картичка на МАД.', 'This QR code does not match any valid MAD membership card.'],
+        'v_checked'       => ['Проверено', 'Checked'],
+        'v_active'        => ['Активен член · %d', 'Active member · %d'],
+        'v_unpaid'        => ['Неплатена членарина за %d', 'Fee for %d not paid'],
+        'v_inactive'      => ['Членството не е активно', 'Membership not active'],
         'hello'           => ['Добредојдовте, %s', 'Welcome, %s'],
     ];
     $i = lang() === 'en' ? 1 : 0;

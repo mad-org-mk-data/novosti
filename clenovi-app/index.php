@@ -215,8 +215,10 @@ function page_home(): void {
       <div class="card-col">
         <?php render_card($u, $st, $photo); ?>
         <div class="card-actions">
+          <button type="button" class="btn gold" id="flip-card" data-qr="<?= h(t('show_qr')) ?>" data-card="<?= h(t('show_card')) ?>"><?= h(t('show_qr')) ?></button>
           <button type="button" class="btn line" id="save-card"><?= h(t('save_card')) ?></button>
           <details class="hs"><summary><?= h(t('home_screen')) ?></summary><p class="small muted"><?= h(t('home_screen_help')) ?></p></details>
+          <p class="small muted qr-help"><?= h(t('qr_help')) ?></p>
         </div>
       </div>
 
@@ -292,15 +294,17 @@ function page_home(): void {
     </section>
     <?php crop_dialog(); ?>
     <?php
-    page_end(['assets/card.js', 'assets/crop.js']);
+    page_end(['assets/qrcode.js', 'assets/card.js', 'assets/crop.js']);
 }
 
 function render_card(array $u, array $st, string $photo): void {
     $year = $st['year'];
     $valid = $st['code'] === 'active';
     $nameMain = full_name($u);
+    $qr = verify_url(member_token($u));
     ?>
-    <div class="mcard <?= $valid ? 'valid' : 'invalid' ?>" id="mcard"
+    <div class="mflip" id="mflip"><div class="mflip-in">
+    <div class="mcard <?= $valid ? 'valid' : 'invalid' ?>" id="mcard" data-qr="<?= h($qr) ?>" data-scan="<?= h(t('scan_verify')) ?>" data-vtitle="<?= h(t('verify_title')) ?>"
          data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '') ?>"
          data-cat="<?= h(cat_label($u['category'])) ?>" data-inst="<?= h($u['institution'] ?? '') ?>"
          data-valid="<?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?>" data-isvalid="<?= $valid ? '1' : '0' ?>"
@@ -324,6 +328,17 @@ function render_card(array $u, array $st, string $photo): void {
         <div class="mc-valid"><?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?></div>
       </div>
     </div>
+    <div class="mcard mback <?= $valid ? 'valid' : 'invalid' ?>" aria-hidden="true">
+      <div class="mb-qr"><div class="mc-qr" data-qr="<?= h($qr) ?>"></div></div>
+      <div class="mb-text">
+        <div class="mb-org"><img src="assets/logo.png" alt=""><span><?= h(t('site')) ?></span></div>
+        <div class="mb-title"><?= h(t('verify_title')) ?></div>
+        <div class="mb-name"><?= h($nameMain) ?></div>
+        <div class="mb-no"><?= h(t('card_no')) ?> <b><?= h($u['member_no'] ?: '—') ?></b></div>
+        <div class="mb-scan"><?= h(t('scan_verify')) ?></div>
+      </div>
+    </div>
+    </div></div>
     <?php
 }
 

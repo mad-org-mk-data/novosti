@@ -16,6 +16,7 @@ switch ($p) {
     case 'invite':  admin_invite($ADMIN); break;
     case 'invite_all': admin_invite_all($ADMIN); break;
     case 'delete':  admin_delete($ADMIN); break;
+    case 'newqr':   check_csrf(); $mm = member((int)post('id')); if ($mm) { member_token($mm, true); audit((int)$ADMIN['id'], (int)$mm['id'], 'qr_renew'); flash('Создаден е нов QR код. Стариот веќе не важи.'); } redirect('admin.php?p=member&id=' . (int)post('id')); break;
     case 'import':  admin_import($ADMIN); break;
     case 'export':  admin_export(); break;
     case 'log':     admin_log(); break;
@@ -227,6 +228,16 @@ function admin_member(array $A): void {
             <p class="small">Врската (можете да ја испратите и сами, на пр. по Viber; важи <?= (int)(cfg('invite_hours') / 24) ?> дена):</p>
             <input class="copy-in mono" readonly value="<?= h($link) ?>">
           <?php endif; ?>
+        </div>
+
+        <div class="panel">
+          <div class="panel-k">QR код за проверка</div>
+          <?php $vu = verify_url(member_token($m)); ?>
+          <p class="small">Страница за проверка (ја отвора QR-кодот на картичката): <a href="<?= h($vu) ?>" target="_blank" rel="noopener"><?= h(preg_replace('#^https?://#', '', $vu)) ?></a></p>
+          <form method="post" action="admin.php?p=newqr" class="inline confirm" data-confirm="Да се создаде нов QR код? Стариот (на зачуваните картички) повеќе нема да важи.">
+            <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
+            <button class="btn line" type="submit">Нов QR код (ако картичката е изгубена)</button>
+          </form>
         </div>
 
         <div class="panel">
@@ -541,7 +552,7 @@ function admin_export(): void {
 
 function admin_log(): void {
     $rows = db()->query("SELECT l.*, a.first_name || ' ' || a.last_name AS actor, m.first_name || ' ' || m.last_name AS who FROM log l LEFT JOIN members a ON a.id = l.actor_id LEFT JOIN members m ON m.id = l.member_id WHERE l.action NOT IN ('login') ORDER BY l.id DESC LIMIT 300")->fetchAll();
-    $names = ['invite' => 'покана', 'edit' => 'измена', 'create' => 'нов член', 'payment_add' => 'уплата', 'payment_delete' => 'бришење уплата', 'delete' => 'бришење член', 'import' => 'увоз', 'photo' => 'фотографија', 'password_set' => 'поставена лозинка', 'password_change' => 'сменета лозинка', 'reset_request' => 'барање нова лозинка', 'setup' => 'поставување'];
+    $names = ['invite' => 'покана', 'edit' => 'измена', 'create' => 'нов член', 'payment_add' => 'уплата', 'payment_delete' => 'бришење уплата', 'delete' => 'бришење член', 'import' => 'увоз', 'photo' => 'фотографија', 'password_set' => 'поставена лозинка', 'password_change' => 'сменета лозинка', 'reset_request' => 'барање нова лозинка', 'setup' => 'поставување', 'qr_renew' => 'нов QR код'];
     page_start('Дневник', ['body' => 'admin']);
     ?>
     <div class="eyebrow">Администрација</div>

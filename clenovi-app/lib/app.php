@@ -5,7 +5,7 @@ declare(strict_types=1);
 // МАД – членски простор: заеднички функции
 // ---------------------------------------------------------------
 
-const MAD_VERSION = '1.3';
+const MAD_VERSION = '1.4';
 date_default_timezone_set('Europe/Skopje');
 
 $GLOBALS['CFG'] = require __DIR__ . '/config.php';
@@ -24,7 +24,7 @@ function boot(): void {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
     header('X-Robots-Tag: noindex, nofollow');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");
     header('Cache-Control: no-store');
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     session_name(cfg('session_name'));
@@ -126,6 +126,8 @@ function migrate(PDO $pdo): void {
     $pdo->exec("CREATE INDEX IF NOT EXISTS ix_att ON attempts(k, at)");
     $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
     if (!in_array('photo_orig', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN photo_orig TEXT');
+    if (!in_array('verify_token', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN verify_token TEXT');
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_verify ON members(verify_token)');
 }
 
 function audit(?int $actor, ?int $member, string $action, string $details = ''): void {
@@ -241,6 +243,28 @@ function translit(string $s): string {
     static $map = ['А'=>'A','Б'=>'B','В'=>'V','Г'=>'G','Д'=>'D','Ѓ'=>'Gj','Е'=>'E','Ж'=>'Zh','З'=>'Z','Ѕ'=>'Dz','И'=>'I','Ј'=>'J','К'=>'K','Л'=>'L','Љ'=>'Lj','М'=>'M','Н'=>'N','Њ'=>'Nj','О'=>'O','П'=>'P','Р'=>'R','С'=>'S','Т'=>'T','Ќ'=>'Kj','У'=>'U','Ф'=>'F','Х'=>'H','Ц'=>'C','Ч'=>'Ch','Џ'=>'Dzh','Ш'=>'Sh',
         'а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','ѓ'=>'gj','е'=>'e','ж'=>'zh','з'=>'z','ѕ'=>'dz','и'=>'i','ј'=>'j','к'=>'k','л'=>'l','љ'=>'lj','м'=>'m','н'=>'n','њ'=>'nj','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','ќ'=>'kj','у'=>'u','ф'=>'f','х'=>'h','ц'=>'c','ч'=>'ch','џ'=>'dzh','ш'=>'sh'];
     return strtr($s, $map);
+}
+
+// ---------- QR-код за проверка на картичката ----------
+function random_token(int $len = 12): string {
+    $abc = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $t = '';
+    for ($i = 0; $i < $len; $i++) $t .= $abc[random_int(0, strlen($abc) - 1)];
+    return $t;
+}
+function member_token(array $m, bool $renew = false): string {
+    if (!$renew && !empty($m['verify_token'])) return $m['verify_token'];
+    for ($i = 0; $i < 5; $i++) {
+        $t = random_token();
+        try {
+            db()->prepare('UPDATE members SET verify_token = ? WHERE id = ?')->execute([$t, $m['id']]);
+            return $t;
+        } catch (PDOException $e) { /* судир – обиди се пак */ }
+    }
+    throw new RuntimeException('token');
+}
+function verify_url(string $token): string {
+    return rtrim(cfg('base_url'), '/') . '/v/' . $token;
 }
 
 // ---------- Најава ----------

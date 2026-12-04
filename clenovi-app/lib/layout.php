@@ -10,6 +10,7 @@ function page_start(string $title, array $opt = []): void {
 <html lang="<?= $L ?>">
 <head>
 <meta charset="utf-8">
+<base href="<?= h(rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/clenovi/x')), '/') . '/') ?>">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#12302b">

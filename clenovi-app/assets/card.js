@@ -16,6 +16,33 @@
   if (document.fonts) document.fonts.ready.then(fitName);
   window.addEventListener('resize', fitName);
 
+  // QR-код на задната страна
+  function qrMatrix(text) {
+    if (typeof qrcode !== 'function' || !text) return null;
+    var q = qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), m = [];
+    for (var r = 0; r < n; r++) { m.push([]); for (var c = 0; c < n; c++) m[r].push(q.isDark(r, c)); }
+    return m;
+  }
+  var QR = qrMatrix(d.qr);
+  document.querySelectorAll('.mc-qr').forEach(function (box) {
+    if (!QR) return;
+    var n = QR.length, p = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (QR[r][c]) p += 'M' + c + ' ' + r + 'h1v1h-1z';
+    box.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#12302b" d="' + p + '"/></svg>';
+  });
+
+  // превртување на картичката
+  var flip = document.getElementById('mflip'), fbtn = document.getElementById('flip-card');
+  function setFlip(on) {
+    if (!flip) return;
+    flip.classList.toggle('flipped', on);
+    if (fbtn) fbtn.textContent = on ? fbtn.dataset.card : fbtn.dataset.qr;
+    var back = flip.querySelector('.mback'); if (back) back.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  if (flip) flip.addEventListener('click', function () { setFlip(!flip.classList.contains('flipped')); });
+  if (fbtn) fbtn.addEventListener('click', function () { setFlip(!flip.classList.contains('flipped')); });
+
   var btn = document.getElementById('save-card');
   if (!btn) return;
 
@@ -51,8 +78,8 @@
     btn.disabled = true;
     Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), load('assets/logo.png'), load(d.photo)]).then(function (r) {
       var logo = r[1], photo = r[2];
-      var W = 1712, H = 1080, c = document.createElement('canvas');
-      c.width = W; c.height = H;
+      var W = 1712, H = 1080, GAP = 80, c = document.createElement('canvas');
+      c.width = W; c.height = QR ? H * 2 + GAP : H;
       var x = c.getContext('2d');
       rr(x, 0, 0, W, H, 64); x.save(); x.clip();
       var g = x.createRadialGradient(W, 0, 0, W, 0, W * 1.25);
@@ -109,6 +136,32 @@
       if (d.isvalid === '1') { x.fillStyle = '#e2a64e'; rr(x, vx, vy, vw, 92, 46); x.fill(); x.fillStyle = '#14302b'; }
       else { x.fillStyle = 'rgba(255,255,255,.1)'; rr(x, vx, vy, vw, 92, 46); x.fill(); x.strokeStyle = 'rgba(240,164,135,.5)'; x.stroke(); x.fillStyle = '#f0c3b2'; }
       x.fillText(vt, vx + 44, vy + 62);
+
+      // задна страна: QR-код
+      if (QR) {
+        x.save(); x.translate(0, H + GAP);
+        rr(x, 0, 0, W, H, 64); x.save(); x.clip();
+        var g2 = x.createRadialGradient(W, 0, 0, W, 0, W * 1.25);
+        g2.addColorStop(0, '#24514a'); g2.addColorStop(0.45, '#14352f'); g2.addColorStop(1, '#0c241f');
+        x.fillStyle = g2; x.fillRect(0, 0, W, H); x.restore();
+        x.strokeStyle = 'rgba(226,166,78,.45)'; x.lineWidth = 3; rr(x, 41, 41, W - 82, H - 82, 44); x.stroke();
+        var U = W / 100, ts = 47 * U, tx0 = 5.6 * U, ty0 = (H - ts) / 2, pad = 2.6 * U, n = QR.length, ms = (ts - 2 * pad) / n;
+        x.fillStyle = '#ffffff'; rr(x, tx0, ty0, ts, ts, 2.4 * U); x.fill();
+        x.fillStyle = '#12302b';
+        for (var r2 = 0; r2 < n; r2++) for (var c2 = 0; c2 < n; c2++) if (QR[r2][c2]) x.fillRect(Math.floor(tx0 + pad + c2 * ms), Math.floor(ty0 + pad + r2 * ms), Math.ceil(ms), Math.ceil(ms));
+        var bx = tx0 + ts + 5 * U, bw = W - bx - 6 * U, by = ty0 + 3 * U;
+        if (logo) x.drawImage(logo, bx, by, 4.4 * U, 4.4 * U * logo.height / logo.width);
+        x.fillStyle = '#eef0ec'; x.font = (2.7 * U) + 'px Forum, serif';
+        x.fillText((d.org || '').toUpperCase(), bx + 6.4 * U, by + 4.6 * U);
+        by += 12 * U;
+        x.fillStyle = '#e2a64e'; x.font = (2.3 * U) + 'px "IBM Plex Mono", monospace'; x.fillText((d.vtitle || '').toUpperCase(), bx, by);
+        x.fillStyle = '#ffffff'; x.font = (5 * U) + 'px Forum, serif';
+        var bl = wrap(x, d.name || '', bw, 2); bl.forEach(function (l, i) { x.fillText(l, bx, by + 6.6 * U + i * 5.4 * U); });
+        by += 6.6 * U + (bl.length - 1) * 5.4 * U + 4.4 * U;
+        x.fillStyle = '#a9bdb6'; x.font = (2.6 * U) + 'px "IBM Plex Mono", monospace'; x.fillText((d.nolabel || '') + ' ' + (d.no || '—'), bx, by);
+        x.font = (2.6 * U) + 'px "Alegreya Sans", sans-serif'; wrap(x, d.scan || '', bw, 2).forEach(function (l, i) { x.fillText(l, bx, by + 5 * U + i * 3.4 * U); });
+        x.restore();
+      }
 
       c.toBlob(function (b) {
         var a = document.createElement('a');

@@ -13,4 +13,6 @@ DirectoryIndex index.php
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # кратка адреса за QR-кодот: /clenovi/v/XXXXXXXXXXXX
+  RewriteRule ^v/([A-Za-z0-9]{12})/?$ v.php?k=$1 [L,QSA]
 </IfModule>
