@@ -1,0 +1,16 @@
+# МАД – членски простор
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "\.(sqlite|log|md|txt)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+# секогаш преку https
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>

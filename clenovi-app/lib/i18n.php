@@ -1,0 +1,97 @@
+<?php
+declare(strict_types=1);
+
+function lang(): string {
+    $l = $_SESSION['lang'] ?? ($_COOKIE['mad-lang'] ?? 'mk');
+    return $l === 'en' ? 'en' : 'mk';
+}
+
+function t(string $k, ...$a): string {
+    static $S = [
+        'site'            => ['Македонско археолошко друштво', 'Macedonian Archaeological Association'],
+        'area'            => ['Членски простор', 'Members’ area'],
+        'login'           => ['Најава', 'Log in'],
+        'logout'          => ['Одјава', 'Log out'],
+        'email'           => ['Е-пошта', 'Email'],
+        'password'        => ['Лозинка', 'Password'],
+        'password2'       => ['Повторете ја лозинката', 'Repeat the password'],
+        'forgot'          => ['Заборавена лозинка?', 'Forgot your password?'],
+        'login_intro'     => ['Најавете се со е-поштата што ја имате пријавено во Друштвото.', 'Log in with the email address registered with the Association.'],
+        'login_bad'       => ['Погрешна е-пошта или лозинка.', 'Wrong email or password.'],
+        'login_locked'    => ['Премногу неуспешни обиди. Обидете се повторно за 15 минути.', 'Too many failed attempts. Please try again in 15 minutes.'],
+        'no_account'      => ['Немате лозинка? Ако сте член на МАД, побарајте покана на <a href="mailto:mad.org.mk@gmail.com">mad.org.mk@gmail.com</a> или користете „Заборавена лозинка“ со Вашата е-пошта.', 'No password yet? If you are a member of MAD, ask for an invitation at <a href="mailto:mad.org.mk@gmail.com">mad.org.mk@gmail.com</a>, or use “Forgot your password” with your email.'],
+        'forgot_title'    => ['Нова лозинка', 'New password'],
+        'forgot_intro'    => ['Внесете ја Вашата е-пошта. Ако е пријавена во Друштвото, ќе добиете врска за поставување нова лозинка.', 'Enter your email. If it is registered with the Association, you will receive a link to set a new password.'],
+        'forgot_send'     => ['Испрати врска', 'Send link'],
+        'forgot_sent'     => ['Ако е-поштата е пријавена, пораката е испратена. Проверете ја и папката за непосакувана пошта (Spam).', 'If the email is registered, the message has been sent. Please also check your spam folder.'],
+        'set_title'       => ['Поставете лозинка', 'Set your password'],
+        'set_intro'       => ['Лозинката треба да има најмалку %d знаци.', 'The password must have at least %d characters.'],
+        'set_save'        => ['Зачувај и најави се', 'Save and log in'],
+        'set_bad_link'    => ['Врската е неважечка или истечена. Побарајте нова преку „Заборавена лозинка“.', 'The link is invalid or has expired. Request a new one with “Forgot your password”.'],
+        'set_short'       => ['Лозинката е прекратка.', 'The password is too short.'],
+        'set_mismatch'    => ['Двете лозинки не се исти.', 'The two passwords do not match.'],
+        'set_done'        => ['Лозинката е поставена. Добредојдовте!', 'Your password is set. Welcome!'],
+        'card'            => ['Членска картичка', 'Membership card'],
+        'card_no'         => ['Бр. на член', 'Member no.'],
+        'valid_for'       => ['Важи за %d', 'Valid for %d'],
+        'not_valid'       => ['Неплатено за %d', 'Fee due for %d'],
+        'member_since'    => ['Член од', 'Member since'],
+        'status'          => ['Статус', 'Status'],
+        'st_active'       => ['Активен член', 'Active member'],
+        'st_unpaid'       => ['Членарината за %d не е платена', 'Fee for %d not paid'],
+        'st_inactive'     => ['Членството мирува', 'Membership inactive'],
+        'st_exempt'       => ['Ослободен од членарина', 'Exempt from the fee'],
+        'paid_on'         => ['Членарината за %d е платена на %s.', 'The %d fee was paid on %s.'],
+        'paid_year'       => ['Членарината за %d е платена.', 'The %d fee is paid.'],
+        'unpaid_text'     => ['Во евиденцијата на Друштвото нема уплата на членарина за %d. Ако сте платиле, испратете ни ја уплатницата на mad.org.mk@gmail.com.', 'The Association has no fee payment recorded for %d. If you have paid, please send the payment slip to mad.org.mk@gmail.com.'],
+        'how_to_pay'      => ['Како да платите', 'How to pay'],
+        'payments'        => ['Уплати на членарина', 'Membership fee payments'],
+        'year'            => ['Година', 'Year'],
+        'date'            => ['Датум', 'Date'],
+        'amount'          => ['Износ', 'Amount'],
+        'method'          => ['Начин', 'Method'],
+        'note'            => ['Забелешка', 'Note'],
+        'no_payments'     => ['Нема евидентирани уплати.', 'No payments recorded.'],
+        'm_bank'          => ['Банка', 'Bank transfer'],
+        'm_cash'          => ['Во готово', 'Cash'],
+        'm_other'         => ['Друго', 'Other'],
+        'details'         => ['Податоци', 'Details'],
+        'category'        => ['Вид членство', 'Membership type'],
+        'cat_redoven'     => ['Редовен член', 'Full member'],
+        'cat_nadvoresen'  => ['Надворешен член', 'Associate member'],
+        'cat_pocesen'     => ['Почесен член', 'Honorary member'],
+        'cat_penzioner'   => ['Пензиониран археолог', 'Retired archaeologist'],
+        'cat_student'     => ['Студент по археологија', 'Archaeology student'],
+        'institution'     => ['Институција', 'Institution'],
+        'photo'           => ['Фотографија', 'Photo'],
+        'photo_change'    => ['Промени фотографија', 'Change photo'],
+        'photo_add'       => ['Додај фотографија', 'Add a photo'],
+        'photo_help'      => ['JPG или PNG, до 8 MB. Најдобро портрет, лице напред.', 'JPG or PNG, up to 8 MB. A portrait, facing forward, works best.'],
+        'photo_saved'     => ['Фотографијата е зачувана.', 'The photo has been saved.'],
+        'photo_bad'       => ['Датотеката не е JPG или PNG слика, или е поголема од 8 MB.', 'The file is not a JPG or PNG image, or it is larger than 8 MB.'],
+        'upload'          => ['Прикачи', 'Upload'],
+        'save_card'       => ['Зачувај ја картичката', 'Save the card'],
+        'save_card_help'  => ['Ја зачувува картичката како слика на телефонот или компјутерот.', 'Saves the card as an image on your phone or computer.'],
+        'home_screen'     => ['Додај на почетниот екран', 'Add to home screen'],
+        'home_screen_help'=> ['На телефонот: во прелистувачот изберете „Сподели“ → „Додај на почетен екран“ (iPhone) или ⋮ → „Додај на почетен екран“ (Android). Картичката потоа се отвора со еден допир.', 'On your phone: in the browser choose “Share” → “Add to Home Screen” (iPhone) or ⋮ → “Add to Home screen” (Android). The card then opens with one tap.'],
+        'account'         => ['Сметка', 'Account'],
+        'change_pw'       => ['Промени лозинка', 'Change password'],
+        'current_pw'      => ['Сегашна лозинка', 'Current password'],
+        'new_pw'          => ['Нова лозинка', 'New password'],
+        'pw_changed'      => ['Лозинката е променета.', 'The password has been changed.'],
+        'pw_wrong'        => ['Сегашната лозинка не е точна.', 'The current password is wrong.'],
+        'save'            => ['Зачувај', 'Save'],
+        'admin'           => ['Администрација', 'Administration'],
+        'back_site'       => ['← mad.org.mk', '← mad.org.mk'],
+        'err_form_expired'=> ['Формуларот истече. Вратете се назад, освежете ја страницата и обидете се повторно.', 'The form has expired. Go back, reload the page and try again.'],
+        'err_no_access'   => ['Немате пристап до оваа страница.', 'You do not have access to this page.'],
+        'contact_fix'     => ['Има грешка во податоците? Пишете на <a href="mailto:mad.org.mk@gmail.com">mad.org.mk@gmail.com</a>.', 'Something wrong in your details? Write to <a href="mailto:mad.org.mk@gmail.com">mad.org.mk@gmail.com</a>.'],
+        'hello'           => ['Добредојдовте, %s', 'Welcome, %s'],
+    ];
+    $i = lang() === 'en' ? 1 : 0;
+    $s = $S[$k][$i] ?? $k;
+    return $a ? vsprintf($s, $a) : $s;
+}
+
+function cat_label(string $c): string { return t('cat_' . $c); }
+function method_label(?string $m): string { return $m ? t('m_' . $m) : '—'; }
