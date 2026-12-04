@@ -359,11 +359,12 @@ function import_columns(): array {
         'first_name'  => ['име', 'first_name', 'first name', 'name'],
         'last_name'   => ['презиме', 'last_name', 'last name', 'surname'],
         'full_name'   => ['име и презиме', 'презиме и име', 'full name'],
-        'email'       => ['е-пошта', 'email', 'e-mail', 'е-маил', 'емаил', 'мејл', 'e-пошта'],
-        'phone'       => ['телефон', 'тел', 'phone'],
+        'email'       => ['е-пошта', 'email', 'e-mail', 'е-маил', 'емаил', 'мејл', 'e-пошта', 'e-адреса', 'е-адреса'],
+        'phone'       => ['телефон', 'тел', 'тел.', 'phone'],
         'category'    => ['вид', 'вид членство', 'категорија', 'category'],
         'institution' => ['институција', 'работно место', 'institution'],
         'joined_year' => ['член од', 'година на зачленување', 'зачленет', 'joined', 'joined_year'],
+        'notes'       => ['забелешка', 'notes'],
     ];
 }
 
@@ -378,79 +379,100 @@ function guess_category(string $v): string {
     };
 }
 
+// Една ќелија за година: „1000 (29.10.24)“, „(02.05.19)“, „15.03.2025“, „500“, „да“; „/“ или празно = неплатено.
+function import_pay_cell(string $v, int $year): ?array {
+    $v = trim(preg_replace('/\s+/u', ' ', $v));
+    if ($v === '' || in_array(mb_strtolower($v), ['/', 'не', 'no', '0', '-', '—', 'x'], true)) return null;
+    $amount = null; $date = null;
+    if (preg_match('/^\(?\s*(\d{3,5})(?:[.,]0+)?\s*\)?(?=\s|\(|$)/u', $v, $m)) $amount = (float)$m[1];
+    if (preg_match('/(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/', $v, $d)) {
+        $yy = strlen($d[3]) === 2 ? 2000 + (int)$d[3] : (int)$d[3];
+        if (checkdate((int)$d[2], (int)$d[1], $yy)) $date = sprintf('%04d-%02d-%02d', $yy, $d[2], $d[1]);
+    } elseif (preg_match('/(\d{4})-(\d{2})-(\d{2})/', $v, $d) && checkdate((int)$d[2], (int)$d[3], (int)$d[1])) {
+        $date = $d[0];
+    }
+    return ['year' => $year, 'paid_on' => $date, 'amount' => $amount, 'raw' => $v];
+}
+
+function import_parse(string $raw, string &$err): array {
+    $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+    if (!mb_check_encoding($raw, 'UTF-8')) $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1251');
+    $first = strtok($raw, "\n");
+    $delim = substr_count($first, ';') > substr_count($first, ',') ? ';' : (substr_count($first, "\t") > substr_count($first, ',') ? "\t" : ',');
+    $lines = array_map(fn($l) => str_getcsv($l, $delim, '"', '\\'), preg_split('/\r\n|\n|\r/', trim($raw)));
+    $head = array_map(fn($x) => mb_strtolower(trim((string)$x)), array_shift($lines));
+    $map = []; $years = [];
+    foreach ($head as $i => $hname) {
+        foreach (import_columns() as $k => $aliases) if (in_array($hname, $aliases, true)) $map[$k] = $i;
+        if (preg_match('/^(?:членарина|платено|уплата|paid)?\s*((?:19|20)\d{2})(?:\.0)?$/u', $hname, $mm)) $years[$i] = (int)$mm[1];
+    }
+    if (!isset($map['first_name'], $map['last_name']) && !isset($map['full_name'])) { $err = 'Не ги најдов колоните „Име“ и „Презиме“ во првиот ред.'; return []; }
+    $rows = [];
+    foreach ($lines as $l) {
+        if (!array_filter($l, fn($x) => trim((string)$x) !== '')) continue;
+        $g = fn($k) => isset($map[$k]) ? trim(preg_replace('/\s+/u', ' ', (string)($l[$map[$k]] ?? ''))) : '';
+        $fn = $g('first_name'); $ln = $g('last_name');
+        if ($fn === '' && $g('full_name') !== '') { $parts = preg_split('/\s+/u', $g('full_name')); $ln = array_pop($parts); $fn = implode(' ', $parts); }
+        if ($fn === '' && $ln === '') continue;
+        $pays = [];
+        foreach ($years as $i => $y) { $pp = import_pay_cell((string)($l[$i] ?? ''), $y); if ($pp) $pays[] = $pp; }
+        $email = $g('email');
+        $rows[] = ['member_no' => $g('member_no'), 'first_name' => $fn, 'last_name' => $ln, 'email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '',
+            'phone' => $g('phone'), 'category' => guess_category($g('category')), 'institution' => $g('institution'), 'joined_year' => (int)$g('joined_year') ?: null,
+            'notes' => $g('notes'), 'pays' => $pays];
+    }
+    return $rows;
+}
+
 function admin_import(array $A): void {
     $preview = null; $err = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv'])) {
+    $ready = data_dir() . '/uvoz.csv';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['csv']) || post('ready') === '1')) {
         check_csrf();
-        $raw = @file_get_contents($_FILES['csv']['tmp_name']);
+        $raw = post('ready') === '1' ? (is_file($ready) ? file_get_contents($ready) : '') : @file_get_contents($_FILES['csv']['tmp_name']);
         if ($raw === false || $raw === '') $err = 'Датотеката е празна.';
         else {
-            $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
-            if (!mb_check_encoding($raw, 'UTF-8')) $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1251');
-            $first = strtok($raw, "\n");
-            $delim = substr_count($first, ';') > substr_count($first, ',') ? ';' : (substr_count($first, "\t") > substr_count($first, ',') ? "\t" : ',');
-            $lines = array_map(fn($l) => str_getcsv($l, $delim, '"', '\\'), preg_split('/\r\n|\n|\r/', trim($raw)));
-            $head = array_map(fn($x) => mb_strtolower(trim((string)$x)), array_shift($lines));
-            $map = []; $years = [];
-            foreach ($head as $i => $hname) {
-                foreach (import_columns() as $k => $aliases) if (in_array($hname, $aliases, true)) $map[$k] = $i;
-                if (preg_match('/^(?:членарина|платено|уплата|paid)?\s*((?:19|20)\d{2})$/u', $hname, $mm)) $years[$i] = (int)$mm[1];
-            }
-            if (!isset($map['first_name'], $map['last_name']) && !isset($map['full_name'])) $err = 'Не ги најдов колоните „Име“ и „Презиме“ во првиот ред.';
-            else {
-                $rows = [];
-                foreach ($lines as $l) {
-                    if (!array_filter($l, fn($x) => trim((string)$x) !== '')) continue;
-                    $g = fn($k) => isset($map[$k]) ? trim((string)($l[$map[$k]] ?? '')) : '';
-                    $fn = $g('first_name'); $ln = $g('last_name');
-                    if ($fn === '' && $g('full_name') !== '') { $parts = preg_split('/\s+/u', $g('full_name')); $ln = array_pop($parts); $fn = implode(' ', $parts); }
-                    $pays = [];
-                    foreach ($years as $i => $y) {
-                        $v = trim((string)($l[$i] ?? ''));
-                        if ($v === '' || in_array(mb_strtolower($v), ['не', 'no', '0', '-', '—'], true)) continue;
-                        $date = null; $amount = null;
-                        if (preg_match('/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/', $v, $d)) $date = sprintf('%04d-%02d-%02d', $d[3], $d[2], $d[1]);
-                        elseif (preg_match('/(\d{4})-(\d{2})-(\d{2})/', $v, $d)) $date = $d[0];
-                        elseif (preg_match('/^\d+([.,]\d+)?$/', str_replace('.', '', $v))) $amount = (float)str_replace([',', '.'], ['.', ''], $v);
-                        $pays[] = ['year' => $y, 'paid_on' => $date, 'amount' => $amount ?? (float)cfg('fee_default'), 'raw' => $v];
-                    }
-                    $rows[] = ['member_no' => $g('member_no'), 'first_name' => $fn, 'last_name' => $ln, 'email' => $g('email'), 'phone' => $g('phone'),
-                        'category' => guess_category($g('category')), 'institution' => $g('institution'), 'joined_year' => (int)$g('joined_year') ?: null, 'pays' => $pays];
-                }
-                $_SESSION['import'] = $rows;
-                $preview = $rows;
-            }
+            $rows = import_parse($raw, $err);
+            if (!$err) { $_SESSION['import'] = $rows; $_SESSION['import_ready'] = post('ready') === '1'; $preview = $rows; }
         }
     } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && post('commit') === '1') {
         check_csrf();
         $rows = $_SESSION['import'] ?? [];
         $created = 0; $updated = 0; $paysAdded = 0;
         db()->beginTransaction();
-        foreach ($rows as $r) {
-            if ($r['first_name'] === '' || $r['last_name'] === '') continue;
-            $m = null;
-            if ($r['email'] !== '') $m = member_by_email($r['email']);
-            if (!$m && $r['member_no'] !== '') { $st = db()->prepare('SELECT * FROM members WHERE member_no = ?'); $st->execute([$r['member_no']]); $m = $st->fetch() ?: null; }
-            if (!$m) { $st = db()->prepare('SELECT * FROM members WHERE first_name = ? AND last_name = ?'); $st->execute([$r['first_name'], $r['last_name']]); $m = $st->fetch() ?: null; }
-            if ($m) {
-                db()->prepare("UPDATE members SET member_no = COALESCE(NULLIF(?, ''), member_no), email = COALESCE(NULLIF(?, ''), email), phone = COALESCE(NULLIF(?, ''), phone), institution = COALESCE(NULLIF(?, ''), institution), joined_year = COALESCE(?, joined_year), updated_at = datetime('now') WHERE id = ?")
-                    ->execute([$r['member_no'], $r['email'], $r['phone'], $r['institution'], $r['joined_year'], $m['id']]);
-                $mid = (int)$m['id']; $updated++;
-            } else {
-                db()->prepare('INSERT INTO members (member_no, first_name, last_name, email, phone, category, institution, joined_year, fee_exempt) VALUES (?,?,?,?,?,?,?,?,?)')
-                    ->execute([$r['member_no'] ?: next_member_no(), $r['first_name'], $r['last_name'], $r['email'] ?: null, $r['phone'] ?: null, $r['category'], $r['institution'] ?: null, $r['joined_year'], $r['category'] === 'pocesen' ? 1 : 0]);
-                $mid = (int)db()->lastInsertId(); $created++;
+        try {
+            foreach ($rows as $r) {
+                if ($r['first_name'] === '' || $r['last_name'] === '') continue;
+                $m = null;
+                if ($r['email'] !== '') $m = member_by_email($r['email']);
+                if (!$m) { $st = db()->prepare('SELECT * FROM members WHERE first_name = ? AND last_name = ?'); $st->execute([$r['first_name'], $r['last_name']]); $m = $st->fetch() ?: null; }
+                if (!$m && $r['member_no'] !== '') { $st = db()->prepare('SELECT * FROM members WHERE member_no = ?'); $st->execute([$r['member_no']]); $m = $st->fetch() ?: null; }
+                if ($m) {
+                    if ($r['member_no'] !== '') db()->prepare("UPDATE members SET member_no = NULL WHERE member_no = ? AND id <> ?")->execute([$r['member_no'], $m['id']]);
+                    db()->prepare("UPDATE members SET member_no = COALESCE(NULLIF(?, ''), member_no), email = COALESCE(email, NULLIF(?, '')), phone = COALESCE(NULLIF(?, ''), phone), institution = COALESCE(NULLIF(?, ''), institution), joined_year = COALESCE(?, joined_year), notes = COALESCE(notes, NULLIF(?, '')), updated_at = datetime('now') WHERE id = ?")
+                        ->execute([$r['member_no'], $r['email'], $r['phone'], $r['institution'], $r['joined_year'], $r['notes'], $m['id']]);
+                    $mid = (int)$m['id']; $updated++;
+                } else {
+                    db()->prepare('INSERT INTO members (member_no, first_name, last_name, email, phone, category, institution, joined_year, fee_exempt, notes) VALUES (?,?,?,?,?,?,?,?,?,?)')
+                        ->execute([$r['member_no'] ?: next_member_no(), $r['first_name'], $r['last_name'], $r['email'] ?: null, $r['phone'] ?: null, $r['category'], $r['institution'] ?: null, $r['joined_year'], $r['category'] === 'pocesen' ? 1 : 0, $r['notes'] ?: null]);
+                    $mid = (int)db()->lastInsertId(); $created++;
+                }
+                foreach ($r['pays'] as $pp) {
+                    if (payment_for_year($mid, $pp['year'])) continue;
+                    db()->prepare('INSERT INTO payments(member_id, year, amount, paid_on, method, note, recorded_by) VALUES (?,?,?,?,?,?,?)')
+                        ->execute([$mid, $pp['year'], $pp['amount'], $pp['paid_on'], null, 'увоз: ' . $pp['raw'], $A['id']]);
+                    $paysAdded++;
+                }
             }
-            foreach ($r['pays'] as $pp) {
-                if (payment_for_year($mid, $pp['year'])) continue;
-                db()->prepare('INSERT INTO payments(member_id, year, amount, paid_on, method, note, recorded_by) VALUES (?,?,?,?,?,?,?)')
-                    ->execute([$mid, $pp['year'], $pp['amount'], $pp['paid_on'], 'bank', 'увоз: ' . $pp['raw'], $A['id']]);
-                $paysAdded++;
-            }
+            db()->commit();
+        } catch (Throwable $e) {
+            db()->rollBack();
+            flash('Увозот не успеа: ' . $e->getMessage(), 'err');
+            redirect('admin.php?p=import');
         }
-        db()->commit();
         audit((int)$A['id'], null, 'import', "нови $created, ажурирани $updated, уплати $paysAdded");
-        unset($_SESSION['import']);
+        if (!empty($_SESSION['import_ready']) && is_file($ready)) @rename($ready, data_dir() . '/uvoz-' . date('Ymd-His') . '.csv');
+        unset($_SESSION['import'], $_SESSION['import_ready']);
         flash("Увезено: нови членови $created, ажурирани $updated, уплати $paysAdded.");
         redirect('admin.php');
     }
@@ -461,30 +483,40 @@ function admin_import(array $A): void {
     <?php admin_nav('import'); ?>
     <?php if ($err): ?><div class="flash err"><?= h($err) ?></div><?php endif; ?>
     <?php if ($preview === null): ?>
+      <?php if (is_file($ready)): ?>
+      <form method="post" class="panel">
+        <?= csrf_field() ?><input type="hidden" name="ready" value="1">
+        <div class="panel-k">Подготвена листа</div>
+        <p>На серверот има подготвена листа на членови за увоз (<?= max(0, count(file($ready)) - 1) ?> редови). Прво ќе ја видите, па ќе потврдите.</p>
+        <button class="btn gold" type="submit">Прегледај ја подготвената листа</button>
+      </form>
+      <?php endif; ?>
       <div class="panel">
+        <div class="panel-k">Од Excel</div>
         <p>Во Excel: <em>Датотека → Зачувај како → CSV UTF-8</em>. Првиот ред треба да ги има насловите на колоните, на пр.:</p>
         <p class="mono small">Бр. · Име · Презиме · Е-пошта · Телефон · Вид · Институција · Член од · 2024 · 2025 · 2026</p>
-        <p class="small muted">Во колоните со година внесете го датумот на уплата (на пр. 15.03.2025), износот или „да“. Празно значи неплатено. Постоечките членови се препознаваат по е-пошта, број или име и презиме и не се дуплираат.</p>
+        <p class="small muted">Во колоните со година: износ и датум на уплата (на пр. „1000 (15.03.25)“), само датум, само износ или „да“. Празно или „/“ значи неплатено. Постоечките членови се препознаваат по е-пошта или име и презиме и не се дуплираат.</p>
         <form method="post" enctype="multipart/form-data" class="form row">
           <?= csrf_field() ?>
           <input type="file" name="csv" accept=".csv,text/csv,text/plain" required>
-          <button class="btn gold" type="submit">Прегледај</button>
+          <button class="btn line" type="submit">Прегледај</button>
         </form>
       </div>
-    <?php else: ?>
-      <p><?= count($preview) ?> редови. Проверете и потврдете.</p>
-      <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>Бр.</th><th>Име и презиме</th><th>Е-пошта</th><th>Вид</th><th>Институција</th><th>Член од</th><th>Уплати</th></tr></thead>
-        <tbody><?php foreach ($preview as $r): ?>
-          <tr><td class="mono"><?= h($r['member_no']) ?></td><td><?= h($r['first_name'] . ' ' . $r['last_name']) ?></td><td><?= h($r['email']) ?></td><td><?= h(cat_label($r['category'])) ?></td><td><?= h($r['institution']) ?></td><td><?= h($r['joined_year']) ?></td>
-          <td class="small"><?= h(implode(', ', array_map(fn($x) => $x['year'] . ($x['paid_on'] ? ' (' . fmt_date($x['paid_on']) . ')' : ''), $r['pays']))) ?></td></tr>
-        <?php endforeach; ?></tbody>
-      </table></div>
+    <?php else:
+      $np = array_sum(array_map(fn($r) => count($r['pays']), $preview)); ?>
+      <p><strong><?= count($preview) ?></strong> членови, <strong><?= $np ?></strong> уплати, <?= count(array_filter($preview, fn($r) => $r['email'] !== '')) ?> со е-пошта. Проверете и потврдете.</p>
       <form method="post" class="form row">
         <?= csrf_field() ?><input type="hidden" name="commit" value="1">
         <button class="btn gold" type="submit">Потврди увоз</button>
         <a href="admin.php?p=import">Откажи</a>
       </form>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Бр.</th><th>Име и презиме</th><th>Е-пошта</th><th>Вид</th><th>Институција</th><th>Уплати (година · датум)</th></tr></thead>
+        <tbody><?php foreach ($preview as $r): ?>
+          <tr><td class="mono"><?= h($r['member_no']) ?></td><td><?= h($r['first_name'] . ' ' . $r['last_name']) ?></td><td class="small"><?= h($r['email'] ?: '—') ?></td><td class="small"><?= h(cat_label($r['category'])) ?></td><td class="small"><?= h($r['institution']) ?></td>
+          <td class="small"><?= h(implode(', ', array_map(fn($x) => $x['year'] . ($x['paid_on'] ? ' · ' . fmt_date($x['paid_on']) : ''), $r['pays']))) ?></td></tr>
+        <?php endforeach; ?></tbody>
+      </table></div>
     <?php endif; ?>
     <?php
     page_end();
