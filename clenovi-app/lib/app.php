@@ -5,7 +5,7 @@ declare(strict_types=1);
 // МАД – членски простор: заеднички функции
 // ---------------------------------------------------------------
 
-const MAD_VERSION = '1.2';
+const MAD_VERSION = '1.3';
 date_default_timezone_set('Europe/Skopje');
 
 $GLOBALS['CFG'] = require __DIR__ . '/config.php';

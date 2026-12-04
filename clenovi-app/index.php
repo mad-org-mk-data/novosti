@@ -297,23 +297,32 @@ function page_home(): void {
 
 function render_card(array $u, array $st, string $photo): void {
     $year = $st['year'];
-    $code = $st['code'];
-    $valid = $code === 'active';
+    $valid = $st['code'] === 'active';
     $nameMain = full_name($u);
-    $status = $code === 'inactive' ? t('fee_inactive') : (!empty($st['exempt']) ? t('st_exempt') : ($valid ? t('fee_paid', $year) : t('fee_unpaid', $year)));
-    $initials = implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $nameMain), 0, 2)));
     ?>
     <div class="mcard <?= $valid ? 'valid' : 'invalid' ?>" id="mcard"
-         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '—') ?>" data-nolabel="<?= h(t('card_no')) ?>"
-         data-status="<?= h($status) ?>" data-isvalid="<?= $valid ? '1' : '0' ?>" data-initials="<?= h($initials) ?>"
+         data-name="<?= h($nameMain) ?>" data-no="<?= h($u['member_no'] ?: '') ?>"
+         data-cat="<?= h(cat_label($u['category'])) ?>" data-inst="<?= h($u['institution'] ?? '') ?>"
+         data-valid="<?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?>" data-isvalid="<?= $valid ? '1' : '0' ?>"
+         data-since="<?= h($u['joined_year'] ? t('member_since') . ' ' . $u['joined_year'] : '') ?>"
+         data-title="<?= h(t('card')) ?>" data-org="<?= h(t('site')) ?>" data-nolabel="<?= h(t('card_no')) ?>"
          data-photo="<?= h($photo) ?>" data-file="MAD-<?= h(preg_replace('/\W+/u', '-', translit($nameMain))) ?>-<?= $year ?>.png">
-      <img class="mc-wm" src="assets/logo-long.png" alt="" aria-hidden="true">
-      <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h($initials) ?></span><?php endif; ?></div>
-      <div class="mc-text">
-        <div class="mc-name"><?= h($nameMain) ?></div>
-        <div class="mc-no"><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
+      <div class="mc-top">
+        <img class="mc-logo" src="assets/logo.png" alt="">
+        <div class="mc-org"><span><?= h(t('site')) ?></span><b><?= h(t('card')) ?></b></div>
       </div>
-      <div class="mc-status"><span class="mc-dot"></span><?= h($status) ?></div>
+      <div class="mc-body">
+        <div class="mc-photo"><?php if ($photo): ?><img src="<?= h($photo) ?>" alt=""><?php else: ?><span><?= h(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $nameMain), 0, 2)))) ?></span><?php endif; ?></div>
+        <div class="mc-who">
+          <div class="mc-name"><?= h($nameMain) ?></div>
+          <div class="mc-cat"><?= h(cat_label($u['category'])) ?></div>
+          <?php if ($u['institution']): ?><div class="mc-inst"><?= h($u['institution']) ?></div><?php endif; ?>
+        </div>
+      </div>
+      <div class="mc-foot">
+        <div><span class="mc-k"><?= h(t('card_no')) ?></span><span class="mc-v"><?= h($u['member_no'] ?: '—') ?></span></div>
+        <div class="mc-valid"><?= h($valid ? t('valid_for', $year) : t('not_valid', $year)) ?></div>
+      </div>
     </div>
     <?php
 }
