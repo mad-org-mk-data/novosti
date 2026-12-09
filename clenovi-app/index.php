@@ -52,8 +52,8 @@ function page_login(): void {
     page_start(t('login'), ['wrap' => 'narrow']);
     ?>
     <div class="auth">
-      <div class="eyebrow"><?= h(t('area')) ?></div>
-      <h1><?= h(t('login')) ?></h1>
+      <div class="eyebrow"><?= h(t('site')) ?></div>
+      <h1><?= h(t('area')) ?></h1>
       <p class="muted"><?= h(t('login_intro')) ?></p>
       <?php if ($err): ?><div class="flash err" role="alert"><?= h($err) ?></div><?php endif; ?>
       <form method="post" class="form">
@@ -84,11 +84,11 @@ function page_forgot(): void {
                 $raw = make_token((int)$m['id'], 'reset');
                 $link = token_link($raw);
                 $body = "Почитувани " . $m['first_name'] . " " . $m['last_name'] . ",\n\n"
-                    . "За членскиот простор на МАД е побарана нова лозинка. Отворете ја оваа врска (важи " . cfg('reset_minutes') . " минути):\n"
+                    . "Побарана е нова лозинка за Вашата најава на страницата за членови на МАД. Отворете ја оваа врска (важи " . cfg('reset_minutes') . " минути):\n"
                     . $link . "\n\n"
                     . "Ако не сте го побарале ова, едноставно занемарете ја пораката – лозинката останува иста.\n\n"
                     . "Македонско археолошко друштво\n\n--\n"
-                    . "A new password was requested for your MAD members’ area account. Open the link above (valid for " . cfg('reset_minutes') . " minutes). If you did not request it, ignore this message.\n";
+                    . "A new password was requested for your account on the MAD members’ page. Open the link above (valid for " . cfg('reset_minutes') . " minutes). If you did not request it, ignore this message.\n";
                 send_mail($m['email'], 'МАД – нова лозинка', $body);
                 audit(null, (int)$m['id'], 'reset_request');
             }
@@ -208,7 +208,7 @@ function page_home(): void {
     $stCode = $st['code'];
     page_start(t('card'), ['body' => 'home']);
     ?>
-    <div class="eyebrow"><?= h(t('area')) ?></div>
+    <div class="eyebrow"><?= h(t('site')) ?></div>
     <h1 class="hello"><?= h(t('hello', $name)) ?></h1>
 
     <section class="dash">

@@ -1,4 +1,4 @@
-# МАД – членски простор
+# МАД – најава за членови
 Options -Indexes
 DirectoryIndex index.php
 <FilesMatch "\.(sqlite|log|md|txt)$">

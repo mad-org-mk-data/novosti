@@ -14,7 +14,7 @@ function page_start(string $title, array $opt = []): void {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#12302b">
-<title><?= h($title) ?> – <?= h(t('area')) ?> – МАД</title>
+<title><?= h($title === t('login') ? t('area') : $title) ?> – МАД</title>
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">

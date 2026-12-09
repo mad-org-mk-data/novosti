@@ -9,7 +9,7 @@ function lang(): string {
 function t(string $k, ...$a): string {
     static $S = [
         'site'            => ['Македонско археолошко друштво', 'Macedonian Archaeological Association'],
-        'area'            => ['Членски простор', 'Members’ area'],
+        'area'            => ['Најава за членови', 'Members’ login'],
         'login'           => ['Најава', 'Log in'],
         'logout'          => ['Одјава', 'Log out'],
         'email'           => ['Е-пошта', 'Email'],

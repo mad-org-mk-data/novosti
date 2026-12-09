@@ -20,7 +20,7 @@ switch ($p) {
     case 'import':  admin_import($ADMIN); break;
     case 'export':  admin_export(); break;
     case 'log':     admin_log(); break;
-    case 'testmail': check_csrf(); $ok = send_mail($ADMIN['email'], 'МАД – пробна порака', "Пробна порака од членскиот простор на mad.org.mk.\nАко ја гледате, праќањето пошта работи."); flash($ok ? 'Пробната порака е испратена на ' . $ADMIN['email'] . '.' : 'Пораката не можеше да се испрати. Проверете ја лозинката за апликација во lib/config.php.', $ok ? 'ok' : 'err'); redirect('admin.php'); break;
+    case 'testmail': check_csrf(); $ok = send_mail($ADMIN['email'], 'МАД – пробна порака', "Пробна порака од страницата за членови на mad.org.mk.\nАко ја гледате, праќањето пошта работи."); flash($ok ? 'Пробната порака е испратена на ' . $ADMIN['email'] . '.' : 'Пораката не можеше да се испрати. Проверете ја лозинката за апликација во lib/config.php.', $ok ? 'ok' : 'err'); redirect('admin.php'); break;
     default:        admin_list();
 }
 
@@ -218,7 +218,7 @@ function admin_member(array $A): void {
         </div>
 
         <div class="panel">
-          <div class="panel-k">Пристап до членскиот простор</div>
+          <div class="panel-k">Пристап до страницата за членови</div>
           <p><?= $m['password_hash'] ? 'Членот има поставено лозинка' . ($m['last_login'] ? ', последна најава ' . fmt_date($m['last_login']) : '') . '.' : 'Членот уште нема поставено лозинка.' ?></p>
           <form method="post" action="admin.php?p=invite" class="inline">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>">

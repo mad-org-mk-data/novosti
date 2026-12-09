@@ -47,7 +47,7 @@ if ($open && $_SERVER['REQUEST_METHOD'] === 'POST') {
 page_start('Поставување', ['wrap' => 'narrow']);
 ?>
 <div class="auth">
-  <div class="eyebrow">Членски простор</div>
+  <div class="eyebrow">Најава за членови</div>
   <h1>Поставување</h1>
   <?php foreach ($out as [$k, $msg]): ?><div class="flash <?= h($k) ?>"><?= h($msg) ?></div><?php endforeach; ?>
   <?php if ($open): ?>
