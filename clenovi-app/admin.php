@@ -222,7 +222,7 @@ function admin_member(array $A): void {
           <p><?= $m['password_hash'] ? 'Членот има поставено лозинка' . ($m['last_login'] ? ', последна најава ' . fmt_date($m['last_login']) : '') . '.' : 'Членот уште нема поставено лозинка.' ?></p>
           <form method="post" action="admin.php?p=invite" class="inline">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
-            <button class="btn line" type="submit"><?= $m['password_hash'] ? 'Испрати врска за нова лозинка' : 'Испрати покана' ?></button>
+            <button class="btn line" type="submit"><?= $m['password_hash'] ? 'Промени лозинка' : 'Испрати покана' ?></button>
           </form>
           <?php if ($link): ?>
             <p class="small">Врската (можете да ја испратите и сами, на пр. по Viber; важи <?= (int)(cfg('invite_hours') / 24) ?> дена):</p>
