@@ -20,12 +20,13 @@ switch ($p) {
     case 'import':  admin_import($ADMIN); break;
     case 'export':  admin_export(); break;
     case 'log':     admin_log(); break;
+    case 'remind':  admin_remind($ADMIN); break;
     case 'testmail': check_csrf(); $ok = send_mail($ADMIN['email'], 'МАД – пробна порака', "Пробна порака од страницата за членови на mad.org.mk.\nАко ја гледате, праќањето пошта работи."); flash($ok ? 'Пробната порака е испратена на ' . $ADMIN['email'] . '.' : 'Пораката не можеше да се испрати. Проверете ја лозинката за апликација во lib/config.php.', $ok ? 'ok' : 'err'); redirect('admin.php'); break;
     default:        admin_list();
 }
 
 function admin_nav(string $cur): void {
-    $items = ['list' => 'Членови', 'member' => '+ Нов член', 'import' => 'Увоз', 'log' => 'Дневник на промени'];
+    $items = ['list' => 'Членови', 'member' => '+ Нов член', 'remind' => 'Потсетник за членарина', 'import' => 'Увоз', 'log' => 'Дневник на промени'];
     echo '<nav class="subnav">';
     foreach ($items as $k => $v) {
         $href = $k === 'member' ? 'admin.php?p=member' : 'admin.php?p=' . $k;
@@ -561,7 +562,7 @@ function admin_export(): void {
 
 function admin_log(): void {
     $rows = db()->query("SELECT l.*, a.first_name || ' ' || a.last_name AS actor, m.first_name || ' ' || m.last_name AS who FROM log l LEFT JOIN members a ON a.id = l.actor_id LEFT JOIN members m ON m.id = l.member_id WHERE l.action NOT IN ('login') ORDER BY l.id DESC LIMIT 300")->fetchAll();
-    $names = ['invite' => 'покана', 'edit' => 'измена', 'create' => 'нов член', 'payment_add' => 'уплата', 'payment_delete' => 'бришење уплата', 'delete' => 'бришење член', 'import' => 'увоз', 'photo' => 'фотографија', 'password_set' => 'поставена лозинка', 'password_change' => 'сменета лозинка', 'reset_request' => 'барање нова лозинка', 'setup' => 'поставување', 'qr_renew' => 'нов QR код'];
+    $names = ['invite' => 'покана', 'edit' => 'измена', 'create' => 'нов член', 'payment_add' => 'уплата', 'payment_delete' => 'бришење уплата', 'delete' => 'бришење член', 'import' => 'увоз', 'photo' => 'фотографија', 'password_set' => 'поставена лозинка', 'password_change' => 'сменета лозинка', 'reset_request' => 'барање нова лозинка', 'setup' => 'поставување', 'qr_renew' => 'нов QR код', 'remind' => 'потсетник за членарина', 'remind_test' => 'пробен потсетник'];
     page_start('Дневник', ['body' => 'admin']);
     ?>
     <div class="eyebrow">Администрација</div>
@@ -575,4 +576,109 @@ function admin_log(): void {
     </table></div>
     <?php
     page_end();
+}
+
+// ------------------------------------------------------------------
+// Потсетник за неплатена членарина: администраторот ја чита и ја одобрува пораката, па рачно ја праќа.
+function remind_default(int $year): array {
+    $subject = "МАД – членарина за {година} година";
+    $body = "Почитувани,\n\n"
+        . "Ве потсетуваме дека во евиденцијата на Македонското археолошко друштво сè уште нема уплата на членарината за {година} година.\n\n"
+        . "Членарината изнесува 1.000 денари (за студенти и пензионери е намалена) и може да се уплати на:\n\n"
+        . "Примач: Македонско археолошко друштво, Кеј Димитар Влахов бр. 19, Скопје\n"
+        . "Трансакциска сметка: 200000003502468, Стопанска банка АД Скопје\n"
+        . "Цел на дознака: Членарина за {година} година, МАД – {име}\n"
+        . "Шифра · начин: OTHR · 2\n\n"
+        . "Ако веќе сте платиле, Ве молиме испратете ни ја уплатницата на mad.org.mk@gmail.com и ќе ја евидентираме.\n\n"
+        . "Статусот на Вашата членарина можете да го проверите на https://mad.org.mk/clenovi/\n\n"
+        . "Со почит,\nМакедонско археолошко друштво";
+    return [$subject, $body];
+}
+function remind_fill(string $text, array $m, int $year): string {
+    return strtr($text, ['{име}' => trim($m['first_name'] . ' ' . $m['last_name']), '{година}' => (string)$year]);
+}
+function remind_targets(int $year): array {
+    $out = [];
+    foreach (db()->query("SELECT * FROM members WHERE email IS NOT NULL AND email <> '' AND membership_status = 'member' ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE") as $m) {
+        if (member_state($m, $year)['code'] === 'unpaid') $out[] = $m;
+    }
+    return $out;
+}
+
+function admin_remind(array $A): void {
+    $year = (int)($_POST['year'] ?? $_GET['y'] ?? now_year());
+    [$dSub, $dBody] = remind_default($year);
+    $subject = trim((string)($_POST['subject'] ?? $dSub));
+    $body = str_replace("\r\n", "\n", trim((string)($_POST['body'] ?? $dBody)));
+    $targets = remind_targets($year);
+    $last = db()->query("SELECT created_at, details FROM log WHERE action = 'remind' ORDER BY id DESC LIMIT 1")->fetch();
+    $act = (string)($_POST['act'] ?? '');
+    $err = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        if ($subject === '' || $body === '') $err = 'Насловот и текстот не смеат да бидат празни.';
+        elseif ($act === 'test') {
+            $ok = send_mail($A['email'], remind_fill($subject, $A, $year), remind_fill($body, $A, $year));
+            audit((int)$A['id'], (int)$A['id'], 'remind_test', (string)$year);
+            flash($ok ? 'Пробната порака е испратена на ' . $A['email'] . '. Проверете ја, па одобрете ја подолу.' : 'Пробната порака не можеше да се испрати.', $ok ? 'ok' : 'err');
+        } elseif ($act === 'send') {
+            if (($_POST['approve'] ?? '') !== '1') $err = 'Прво потврдете дека ја прочитавте и ја одобрувате пораката.';
+            elseif ((int)($_POST['expect'] ?? -1) !== count($targets)) $err = 'Бројот на примачи се промени во меѓувреме. Проверете го списокот повторно.';
+            else {
+                @set_time_limit(600);
+                $ok = 0; $fail = [];
+                foreach ($targets as $m) {
+                    if (send_mail($m['email'], remind_fill($subject, $m, $year), remind_fill($body, $m, $year))) $ok++; else $fail[] = $m['first_name'] . ' ' . $m['last_name'];
+                    usleep(300000);
+                }
+                audit((int)$A['id'], null, 'remind', "$year: испратени $ok" . ($fail ? ', неуспешни: ' . implode(', ', $fail) : ''));
+                flash("Потсетникот за $year е испратен до $ok членови." . ($fail ? ' Не успеа за: ' . implode(', ', $fail) . '.' : ''), $fail ? 'err' : 'ok');
+                redirect('admin.php?p=remind&y=' . $year);
+            }
+        }
+    }
+    $sample = $targets[0] ?? $A;
+    page_start('Потсетник за членарина', ['body' => 'admin']);
+    ?>
+    <div class="eyebrow">Администрација</div>
+    <h1>Потсетник за членарина</h1>
+    <?php admin_nav('remind'); ?>
+    <?php if ($err): ?><div class="flash err"><?= h($err) ?></div><?php endif; ?>
+    <?php if ($last): ?><p class="small muted">Последен потсетник: <?= h(date('d.m.Y H:i', strtotime($last['created_at'] . ' UTC'))) ?> – <?= h($last['details']) ?></p><?php endif; ?>
+
+    <form method="post" class="admin-grid remind">
+      <?= csrf_field() ?>
+      <div class="panel form">
+        <div class="panel-k">1 · Порака</div>
+        <label>За година<select name="year" data-autosubmit="preview"><?php for ($yy = now_year() + 1; $yy >= now_year() - 3; $yy--): ?><option<?= $yy === $year ? ' selected' : '' ?>><?= $yy ?></option><?php endfor; ?></select></label>
+        <label>Наслов<input name="subject" value="<?= h($subject) ?>" required></label>
+        <label>Текст<textarea name="body" rows="18" required><?= h($body) ?></textarea></label>
+        <p class="small muted">{име} се заменува со името и презимето на секој член (во целта на дознаката), {година} со избраната година.</p>
+        <div class="form row">
+          <button class="btn line" type="submit" name="act" value="preview">Освежи го прегледот</button>
+          <button class="btn line" type="submit" name="act" value="test">Испрати пробна порака до мене</button>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-k">2 · Преглед (како ќе ја добие <?= h($sample['first_name'] . ' ' . $sample['last_name']) ?>)</div>
+          <p class="small"><strong>Од:</strong> <?= h(cfg('mail_from_name')) ?> &lt;<?= h(cfg('mail_from')) ?>&gt;<br><strong>Наслов:</strong> <?= h(remind_fill($subject, $sample, $year)) ?></p>
+          <pre class="mail-preview"><?= h(remind_fill($body, $sample, $year)) ?></pre>
+        </div>
+        <div class="panel">
+          <div class="panel-k">3 · Примачи: <?= count($targets) ?></div>
+          <p class="small">Членови со е-пошта кај кои нема евидентирана уплата за <?= $year ?> (без ослободените од членарина и оние чие членство мирува).</p>
+          <?php if ($targets): ?>
+          <details><summary>Прикажи ги примачите</summary>
+            <p class="small"><?= h(implode(', ', array_map(fn($m) => $m['first_name'] . ' ' . $m['last_name'], $targets))) ?></p>
+          </details>
+          <input type="hidden" name="expect" value="<?= count($targets) ?>">
+          <label class="check"><input type="checkbox" name="approve" value="1"> Ја прочитав пораката и одобрувам да се испрати до <?= count($targets) ?> членови.</label>
+          <p><button class="btn gold" type="submit" name="act" value="send">Испрати потсетник до <?= count($targets) ?> членови</button></p>
+          <?php else: ?><p class="muted">Нема членови за потсетување за <?= $year ?>.</p><?php endif; ?>
+        </div>
+      </div>
+    </form>
+    <?php
+    page_end(['assets/admin.js']);
 }

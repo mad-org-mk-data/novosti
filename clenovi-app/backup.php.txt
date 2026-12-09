@@ -1,0 +1,35 @@
+<?php
+// МАД – најава за членови: неделна резервна копија на базата и фотографиите.
+// Се извршува од cron (cPanel), не е достапна преку веб. Ги чува копиите од последните 8 недели.
+declare(strict_types=1);
+date_default_timezone_set('Europe/Skopje');
+$d = __DIR__;
+$b = $d . '/backups';
+if (!is_dir($b)) mkdir($b, 0700, true);
+$t = date('Ymd');
+$out = [];
+
+$db = new PDO('sqlite:' . $d . '/clenovi.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db->exec('PRAGMA busy_timeout = 10000');
+$f = "$b/clenovi-$t.sqlite";
+if (is_file($f)) unlink($f);
+$db->exec("VACUUM INTO '" . str_replace("'", "''", $f) . "'");
+chmod($f, 0600);
+$out[] = basename($f) . ' ' . filesize($f);
+
+if (class_exists('ZipArchive') && is_dir("$d/photos")) {
+    $z = "$b/photos-$t.zip";
+    if (is_file($z)) unlink($z);
+    $zip = new ZipArchive();
+    if ($zip->open($z, ZipArchive::CREATE) === true) {
+        foreach (glob("$d/photos/*.jpg") ?: [] as $p) $zip->addFile($p, 'photos/' . basename($p));
+        $zip->close();
+        if (is_file($z)) { chmod($z, 0600); $out[] = basename($z) . ' ' . filesize($z); }
+    }
+}
+
+foreach (glob("$b/*") ?: [] as $x) {
+    if (is_file($x) && filemtime($x) < time() - 56 * 86400) unlink($x);
+}
+file_put_contents("$b/last-backup.txt", date('Y-m-d H:i') . "\n" . implode("\n", $out) . "\n");
+echo implode("\n", $out), "\n";
