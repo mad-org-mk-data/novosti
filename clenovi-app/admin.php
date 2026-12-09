@@ -140,7 +140,7 @@ function admin_member(array $A): void {
     $m = $id ? member($id) : null;
     if ($id && !$m) { http_response_code(404); exit('Нема таков член.'); }
     $new = !$m;
-    $m = $m ?? ['id' => 0, 'member_no' => next_member_no(), 'first_name' => '', 'last_name' => '', 'first_name_en' => '', 'last_name_en' => '', 'email' => '', 'phone' => '', 'category' => 'redoven', 'institution' => '', 'title' => '', 'joined_year' => now_year(), 'fee_exempt' => 0, 'membership_status' => 'member', 'is_admin' => 0, 'notes' => '', 'photo' => null, 'password_hash' => null, 'last_login' => null];
+    $m = $m ?? ['id' => 0, 'member_no' => next_member_no(), 'first_name' => '', 'last_name' => '', 'first_name_en' => '', 'last_name_en' => '', 'email' => '', 'phone' => '', 'category' => 'redoven', 'institution' => '', 'title' => '', 'joined_year' => now_year(), 'fee_exempt' => 0, 'membership_status' => 'member', 'gender' => '', 'is_admin' => 0, 'notes' => '', 'photo' => null, 'password_hash' => null, 'last_login' => null];
     $pays = $new ? [] : payments((int)$m['id']);
     $link = $_SESSION['last_link'][$m['id']] ?? null;
     page_start($new ? 'Нов член' : $m['first_name'] . ' ' . $m['last_name'], ['body' => 'admin']);
@@ -275,21 +275,22 @@ function admin_save(array $A): void {
         post('member_no') ?: null, post('first_name'), post('last_name'), post('first_name_en') ?: null, post('last_name_en') ?: null,
         $email ?: null, post('phone') ?: null, $cat, post('institution') ?: null, post('joined_year') !== '' ? (int)post('joined_year') : null,
         post('fee_exempt') === '1' ? 1 : 0, $ms, $isAdmin, post('notes') ?: null,
+        ($id ? (member($id)['gender'] ?? null) : null),
     ];
     try {
         if ($id) {
             $before = member($id);
-            db()->prepare("UPDATE members SET member_no=?, first_name=?, last_name=?, first_name_en=?, last_name_en=?, email=?, phone=?, category=?, institution=?, joined_year=?, fee_exempt=?, membership_status=?, is_admin=?, notes=?, updated_at=datetime('now') WHERE id=?")
+            db()->prepare("UPDATE members SET member_no=?, first_name=?, last_name=?, first_name_en=?, last_name_en=?, email=?, phone=?, category=?, institution=?, joined_year=?, fee_exempt=?, membership_status=?, is_admin=?, notes=?, gender=?, updated_at=datetime('now') WHERE id=?")
                 ->execute([...$vals, $id]);
             $changed = [];
-            foreach (['member_no','first_name','last_name','email','category','institution','joined_year','fee_exempt','membership_status','is_admin'] as $k) {
+            foreach (['member_no','first_name','last_name','email','category','institution','joined_year','fee_exempt','membership_status','is_admin','gender'] as $k) {
                 $after = member($id)[$k];
                 if ((string)$before[$k] !== (string)$after) $changed[] = "$k: " . $before[$k] . ' → ' . $after;
             }
             if ($ms === 'removed') db()->prepare('UPDATE tokens SET used_at = ? WHERE member_id = ? AND used_at IS NULL')->execute([time(), $id]);
             audit((int)$A['id'], $id, 'edit', implode('; ', $changed));
         } else {
-            db()->prepare("INSERT INTO members (member_no, first_name, last_name, first_name_en, last_name_en, email, phone, category, institution, joined_year, fee_exempt, membership_status, is_admin, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+            db()->prepare("INSERT INTO members (member_no, first_name, last_name, first_name_en, last_name_en, email, phone, category, institution, joined_year, fee_exempt, membership_status, is_admin, notes, gender) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
                 ->execute($vals);
             $id = (int)db()->lastInsertId();
             audit((int)$A['id'], $id, 'create', post('first_name') . ' ' . post('last_name'));
@@ -376,6 +377,7 @@ function import_columns(): array {
         'institution' => ['институција', 'работно место', 'institution'],
         'joined_year' => ['член од', 'година на зачленување', 'зачленет', 'joined', 'joined_year'],
         'notes'       => ['забелешка', 'notes'],
+        'gender'      => ['пол', 'gender', 'sex'],
     ];
 }
 
@@ -405,6 +407,13 @@ function import_pay_cell(string $v, int $year): ?array {
     return ['year' => $year, 'paid_on' => $date, 'amount' => $amount, 'raw' => $v];
 }
 
+function import_gender(string $v): string {
+    $v = mb_strtolower(trim($v));
+    if (in_array($v, ['м', 'm', 'машки', 'маж', 'male'], true)) return 'M';
+    if (in_array($v, ['ж', 'f', 'женски', 'жена', 'female'], true)) return 'F';
+    return '';
+}
+
 function import_parse(string $raw, string &$err): array {
     $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
     if (!mb_check_encoding($raw, 'UTF-8')) $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1251');
@@ -430,7 +439,7 @@ function import_parse(string $raw, string &$err): array {
         $email = $g('email');
         $rows[] = ['member_no' => $g('member_no'), 'first_name' => $fn, 'last_name' => $ln, 'email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '',
             'phone' => $g('phone'), 'category' => guess_category($g('category')), 'institution' => $g('institution'), 'joined_year' => (int)$g('joined_year') ?: null,
-            'notes' => $g('notes'), 'pays' => $pays];
+            'notes' => $g('notes'), 'gender' => import_gender($g('gender')), 'pays' => $pays];
     }
     return $rows;
 }
@@ -460,12 +469,12 @@ function admin_import(array $A): void {
                 if (!$m && $r['member_no'] !== '') { $st = db()->prepare('SELECT * FROM members WHERE member_no = ?'); $st->execute([$r['member_no']]); $m = $st->fetch() ?: null; }
                 if ($m) {
                     if ($r['member_no'] !== '') db()->prepare("UPDATE members SET member_no = NULL WHERE member_no = ? AND id <> ?")->execute([$r['member_no'], $m['id']]);
-                    db()->prepare("UPDATE members SET member_no = COALESCE(NULLIF(?, ''), member_no), email = COALESCE(email, NULLIF(?, '')), phone = COALESCE(NULLIF(?, ''), phone), institution = COALESCE(NULLIF(?, ''), institution), joined_year = COALESCE(?, joined_year), notes = COALESCE(notes, NULLIF(?, '')), updated_at = datetime('now') WHERE id = ?")
-                        ->execute([$r['member_no'], $r['email'], $r['phone'], $r['institution'], $r['joined_year'], $r['notes'], $m['id']]);
+                    db()->prepare("UPDATE members SET member_no = COALESCE(NULLIF(?, ''), member_no), email = COALESCE(email, NULLIF(?, '')), phone = COALESCE(NULLIF(?, ''), phone), institution = COALESCE(NULLIF(?, ''), institution), joined_year = COALESCE(?, joined_year), notes = COALESCE(notes, NULLIF(?, '')), gender = COALESCE(NULLIF(?, ''), gender), updated_at = datetime('now') WHERE id = ?")
+                        ->execute([$r['member_no'], $r['email'], $r['phone'], $r['institution'], $r['joined_year'], $r['notes'], $r['gender'], $m['id']]);
                     $mid = (int)$m['id']; $updated++;
                 } else {
-                    db()->prepare('INSERT INTO members (member_no, first_name, last_name, email, phone, category, institution, joined_year, fee_exempt, notes) VALUES (?,?,?,?,?,?,?,?,?,?)')
-                        ->execute([$r['member_no'] ?: next_member_no(), $r['first_name'], $r['last_name'], $r['email'] ?: null, $r['phone'] ?: null, $r['category'], $r['institution'] ?: null, $r['joined_year'], $r['category'] === 'pocesen' ? 1 : 0, $r['notes'] ?: null]);
+                    db()->prepare('INSERT INTO members (member_no, first_name, last_name, email, phone, category, institution, joined_year, fee_exempt, notes, gender) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+                        ->execute([$r['member_no'] ?: next_member_no(), $r['first_name'], $r['last_name'], $r['email'] ?: null, $r['phone'] ?: null, $r['category'], $r['institution'] ?: null, $r['joined_year'], $r['category'] === 'pocesen' ? 1 : 0, $r['notes'] ?: null, $r['gender'] ?: null]);
                     $mid = (int)db()->lastInsertId(); $created++;
                 }
                 foreach ($r['pays'] as $pp) {

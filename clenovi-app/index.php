@@ -83,7 +83,7 @@ function page_forgot(): void {
             if ($m && $m['membership_status'] !== 'removed') {
                 $raw = make_token((int)$m['id'], 'reset');
                 $link = token_link($raw);
-                $body = "Почитувани " . $m['first_name'] . " " . $m['last_name'] . ",\n\n"
+                $body = greeting($m) . "\n\n"
                     . "Побарана е нова лозинка за Вашата најава на страницата за членови на МАД. Отворете ја оваа врска (важи " . cfg('reset_minutes') . " минути):\n"
                     . $link . "\n\n"
                     . "Ако не сте го побарале ова, едноставно занемарете ја пораката – лозинката останува иста.\n\n"

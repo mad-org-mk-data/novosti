@@ -5,7 +5,7 @@ declare(strict_types=1);
 // МАД – најава за членови: заеднички функции
 // ---------------------------------------------------------------
 
-const MAD_VERSION = '1.5';
+const MAD_VERSION = '1.6';
 date_default_timezone_set('Europe/Skopje');
 
 $GLOBALS['CFG'] = require __DIR__ . '/config.php';
@@ -127,6 +127,7 @@ function migrate(PDO $pdo): void {
     $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
     if (!in_array('photo_orig', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN photo_orig TEXT');
     if (!in_array('verify_token', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN verify_token TEXT');
+    if (!in_array('gender', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN gender TEXT');
     $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_verify ON members(verify_token)');
 }
 
@@ -385,6 +386,10 @@ function smtp_send(string $to, string $subjEncoded, string $body, string $fromNa
     return $ok;
 }
 
+// Поздрав во е-поштата – без име и титула (претседателот: „Почитувани,“ е подобро)
+function greeting(array $m): string { return 'Почитувани,'; }
+function greeting_en(array $m): string { return 'Dear member,'; }
+
 function send_invite(array $m, ?int $actor): array {
     $raw = make_token((int)$m['id'], 'invite');
     $link = token_link($raw);
@@ -396,22 +401,22 @@ function send_invite(array $m, ?int $actor): array {
         if (!empty($m['password_hash'])) {
             // членот веќе има лозинка: порака за нова лозинка
             $subject = 'МАД – нова лозинка';
-            $body = "Почитувани $name,\n\n"
+            $body = greeting($m) . "\n\n"
                 . "Испраќаме Ви врска за поставување нова лозинка за најавата на страницата за членови на Македонското археолошко друштво (важи $days дена):\n"
                 . $link . "\n\n"
                 . "Ако не Ви е потребна нова лозинка, едноставно занемарете ја пораката – сегашната лозинка останува иста.\n\n"
                 . "Со почит,\nМакедонско археолошко друштво\n\n"
-                . "--\nDear " . translit($name) . ",\n"
+                . "--\n" . greeting_en($m) . "\n"
                 . "here is a link to set a new password for the MAD members' page (valid for $days days). If you do not need a new password, ignore this message.\n";
         } else {
             $subject = 'МАД – поставете ја Вашата лозинка';
-            $body = "Почитувани $name,\n\n"
+            $body = greeting($m) . "\n\n"
                 . "На веб-страницата на Македонското археолошко друштво отворивме посебен дел наменет за членовите. Таму ќе ја најдете Вашата дигитална членска картичка, како и преглед на платените членарини.\n\n"
                 . "За да ја поставите Вашата лозинка, отворете ја оваа врска (важи $days дена):\n"
                 . $link . "\n\n"
                 . "Потоа ќе се најавувате на $login со Вашата е-пошта (" . $m['email'] . ") и со лозинката што ќе ја поставите.\n\n"
                 . "Со почит,\nМакедонско археолошко друштво\n\n"
-                . "--\nDear " . translit($name) . ",\n"
+                . "--\n" . greeting_en($m) . "\n"
                 . "the Macedonian Archaeological Association has opened a members' page on its website, with your digital membership card and an overview of your paid membership fees. To set your password, open the link above (valid for $days days). Afterwards you log in at $login with your email and that password.\n";
         }
         $ok = send_mail($m['email'], $subject, $body);
