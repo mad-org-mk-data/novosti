@@ -218,3 +218,5 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-fill);outli
 .inv-sent{color:#2e6b3a;font-weight:600}
 .inv-one{margin-top:6px}
 .btn.sm{padding:4px 10px;font-size:.82rem;min-height:0;line-height:1.3}
+.adm-card-panel .mflip{max-width:420px}
+.adm-card-panel .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}

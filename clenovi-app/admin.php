@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/photos.php';
+require __DIR__ . '/lib/card.php';
 boot();
 $ADMIN = require_admin();
 
@@ -202,6 +203,14 @@ function admin_member(array $A): void {
 
       <?php if (!$new): ?>
       <div>
+        <div class="panel adm-card-panel">
+          <div class="panel-k">Членска картичка – како ја гледа членот</div>
+          <?php $cst = member_state($m, now_year()); render_card($m, $cst, $m['photo'] ? 'photo.php?id=' . (int)$m['id'] . '&v=' . urlencode(substr($m['photo'], -10)) : ''); ?>
+          <div class="card-actions">
+            <button type="button" class="btn line sm" id="flip-card" data-qr="<?= h(t('show_qr')) ?>" data-card="<?= h(t('show_card')) ?>"><?= h(t('show_qr')) ?></button>
+            <button type="button" class="btn line sm" id="save-card"><?= h(t('save_card')) ?></button>
+          </div>
+        </div>
         <div class="panel pay-panel">
           <div class="panel-k">Уплати на членарина</div>
           <table class="tbl">
@@ -273,7 +282,7 @@ function admin_member(array $A): void {
       <?php endif; ?>
     </div>
     <?php
-    page_end(['assets/admin.js', 'assets/crop.js']);
+    page_end(['assets/admin.js', 'assets/crop.js', 'assets/qrcode.js', 'assets/card.js']);
 }
 
 function admin_save(array $A): void {
