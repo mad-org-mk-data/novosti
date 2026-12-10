@@ -50,19 +50,20 @@ function admin_list(): void {
     $q = trim((string)($_GET['q'] ?? ''));
     $f = (string)($_GET['f'] ?? '');
     $rows = db()->query("SELECT * FROM members ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE")->fetchAll();
-    $list = []; $cnt = ['all' => 0, 'active' => 0, 'unpaid' => 0, 'inactive' => 0, 'noacc' => 0];
+    $list = []; $cnt = ['all' => 0, 'active' => 0, 'unpaid' => 0, 'inactive' => 0, 'noacc' => 0, 'photo' => 0];
     $invited = [];
     foreach (db()->query("SELECT member_id, MAX(created_at) AS t FROM log WHERE action = 'invite' AND details = 'email sent' GROUP BY member_id") as $r) { $invited[(int)$r['member_id']] = $r['t']; }
     $ret = http_build_query(array_filter(['f' => $f, 'q' => $q, 'y' => isset($_GET['y']) ? $year : null], fn($v) => $v !== null && $v !== ''));
     foreach ($rows as $m) {
         $st = member_state($m, $year);
         $acc = $m['password_hash'] ? 'yes' : 'no';
-        $cnt['all']++; $cnt[$st['code']]++; if ($acc === 'no') $cnt['noacc']++;
+        $cnt['all']++; $cnt[$st['code']]++; if ($acc === 'no') $cnt['noacc']++; if ($m['photo']) $cnt['photo']++;
         if ($q !== '') {
             $hay = mb_strtolower($m['first_name'] . ' ' . $m['last_name'] . ' ' . $m['email'] . ' ' . $m['member_no'] . ' ' . $m['institution'] . ' ' . translit($m['first_name'] . ' ' . $m['last_name']));
             if (!str_contains($hay, mb_strtolower($q))) continue;
         }
-        if ($f === 'noacc' ? $acc !== 'no' : ($f === 'acc' ? $acc !== 'yes' : ($f !== '' && $st['code'] !== $f))) continue;
+        if ($f === 'photo' || $f === 'nophoto') { if (($f === 'photo') !== (bool)$m['photo']) continue; }
+        elseif ($f === 'noacc' ? $acc !== 'no' : ($f === 'acc' ? $acc !== 'yes' : ($f !== '' && $st['code'] !== $f))) continue;
         $list[] = [$m, $st, $acc];
     }
     page_start('Администрација', ['body' => 'admin']);
@@ -81,6 +82,8 @@ function admin_list(): void {
         <option value="inactive"<?= $f === 'inactive' ? ' selected' : '' ?>>мируваат (<?= $cnt['inactive'] ?>)</option>
         <option value="acc"<?= $f === 'acc' ? ' selected' : '' ?>>со лозинка (<?= $cnt['all'] - $cnt['noacc'] ?>)</option>
         <option value="noacc"<?= $f === 'noacc' ? ' selected' : '' ?>>без лозинка (<?= $cnt['noacc'] ?>)</option>
+        <option value="photo"<?= $f === 'photo' ? ' selected' : '' ?>>со фотографија (<?= $cnt['photo'] ?>)</option>
+        <option value="nophoto"<?= $f === 'nophoto' ? ' selected' : '' ?>>без фотографија (<?= $cnt['all'] - $cnt['photo'] ?>)</option>
       </select></label>
       <button class="btn line" type="submit">Прикажи</button>
     </form>
@@ -90,15 +93,17 @@ function admin_list(): void {
       <div><b><?= $cnt['active'] ?></b><span>активни <?= $year ?></span></div>
       <div><b><?= $cnt['unpaid'] ?></b><span>неплатено <?= $year ?></span></div>
       <div><b><?= $cnt['all'] - $cnt['noacc'] ?></b><span>со поставена лозинка</span></div>
+      <div><b><?= $cnt['photo'] ?></b><span>со фотографија</span></div>
     </div>
 
     <div class="tbl-wrap">
     <table class="tbl admin-tbl">
-      <thead><tr><th>Бр.</th><th>Член</th><th>Вид</th><th>Статус <?= $year ?></th><th>Уплата <?= $year ?></th><th>Најава</th></tr></thead>
+      <thead><tr><th>Бр.</th><th>Фото</th><th>Член</th><th>Вид</th><th>Статус <?= $year ?></th><th>Уплата <?= $year ?></th><th>Најава</th></tr></thead>
       <tbody>
       <?php foreach ($list as [$m, $st, $acc]): ?>
         <tr id="m<?= (int)$m['id'] ?>">
           <td class="mono"><?= h($m['member_no']) ?></td>
+          <td class="ph-cell"><?php if ($m['photo']): ?><img class="ph-thumb" src="photo.php?id=<?= (int)$m['id'] ?>&amp;v=<?= h(substr($m['photo'], -10)) ?>" alt="" loading="lazy" title="Има фотографија"><?php else: ?><span class="ph-none" title="Нема фотографија">—</span><?php endif; ?></td>
           <td><a href="admin.php?p=member&id=<?= (int)$m['id'] ?>"><strong><?= h($m['last_name'] . ' ' . $m['first_name']) ?></strong></a><br><span class="small muted"><?= h($m['email'] ?: 'нема е-пошта') ?></span></td>
           <td><?= h(cat_label($m['category'])) ?><?= (int)$m['is_admin'] ? ' <span class="tag">админ</span>' : '' ?></td>
           <td><span class="pill <?= h($st['code']) ?>"><?= h(st_label($st)) ?></span></td>
@@ -126,7 +131,7 @@ function admin_list(): void {
           <?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$list): ?><tr><td colspan="6" class="muted">Нема членови за овој избор.</td></tr><?php endif; ?>
+      <?php if (!$list): ?><tr><td colspan="7" class="muted">Нема членови за овој избор.</td></tr><?php endif; ?>
       </tbody>
     </table>
     </div>
