@@ -1,6 +1,74 @@
 {
- "updated": "2026-12-05",
+ "updated": "2026-12-10",
  "items": [
+  {
+   "id": "v-1a8e2846",
+   "date": "2026-12-09",
+   "title": "Завршија овогодишните ископувања на ранохристијанската црква на Градиште кај Пчиња",
+   "summary": "НУ Музеј Куманово ја заврши годинешната кампања на Градиште кај Пчиња, во централниот наос на црквата од V–VI век, каде се откриени мазнет малтерен под и фрагмент од оградата на амвон.",
+   "body": [
+    "Археолошкото одделение на НУ Музеј Куманово ги заврши планираните овогодишни ископувања на локалитетот Градиште кај селото Пчиња, во Бислимска Клисура. Истражувањата се изведуваа во централниот дел од наосот на црквата, во тешки временски услови и со пешачење од час и половина по планински патеки.",
+    "Во централниот простор е откриен тенок слој од бел мазнет малтерен под, каков што обично служи како подлога за мозаик, иако мозаик таму не бил поставен. Во останатиот дел од црквата подот бил од набиена и нивелирана глина со подни тули, од кои денес се видливи главно отисоците.",
+    "Пронајден е фрагмент од горниот дел од оградата на амвон со претстава на крст и флорални елементи. Според Музејот, станува збор за поголема црква со развиена архитектура, долга 20 м и широка 10 м, со анекс од југозападната страна, која функционирала во V–VI век и имала постари градежни фази."
+   ],
+   "fulltext": [
+    "Ве известуваме дека археолошкото одделение на НУ Музеј Куманово заврши со планираните овогодишни ископувања на локалитетот Градиште, с. Пчиња, Бислимска Клисура.",
+    "Во рамките на предвиденото, а според дозволата за археолошки ископувања, работено е во средишниот дел на црквата, односно во централниот дел од наосот. Ископувањата се одвиваа во тешки временски услови, со пешачење од 1,5 h по планинарски и карпести патеки, но сепак, успеавме да го комплетираме истражувањето. Откриениот дел во централниот простор покажа постоење на тенок слој од бел, мазнет малтерен под, кој обично се употребува како подлога за мозаици, иако такво нешто тука не е направено. Но, можеби, во некоја фаза од градењето, имало идеја овој простор да биде украсен со мозаик. Наместо тоа, во останатиот дел од црквата, употребена е поскромна варијанта на под, од цврсто набиена и нивелирана глина, на која се поставени подни тули. Во најголем дел тие се извадени и уништени, но јасно се видливи нивните отисоци.",
+    "Уште неколку елементи укажуваат дека во овој дел од црквата веројатно бил поставен амвон. Иако неговата основа се уште не е откриена, се надеваме дека се наоѓа во неистражениот простор на западниот дел од централниот наос. Како сигурен доказ за неговата постоење е пронајдениот фрагмент од горниот дел од оградата на амвонот, со претстава на дел од крст и флорални елементи. Сегашните податоци зборуваат дека се работи за поголема црква со развиена архитектура, која функционирала во 5-6 века, со постоење на постари фази на градење. Црквата е долга 20 м и широка 10 м, со анекс од југозападната страна, сместена на источниот крај од населбата, веднаш до тврдината и правоаголната кула."
+   ],
+   "facts": [
+    "Локалитет: Градиште, с. Пчиња (Бислимска Клисура)",
+    "Објект: ранохристијанска црква, 20 × 10 м, со анекс на југозапад",
+    "Период: V–VI век, со постари фази",
+    "Наод: фрагмент од оградата на амвон со крст и флорални мотиви",
+    "Институција: НУ Музеј Куманово",
+    "Датум: 9 декември 2026"
+   ],
+   "images": [
+    {
+     "src": "https://kumanovomuseum.com/storage/media/1796812970_pogled-kon-lokalitetot.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://kumanovomuseum.com/storage/media/1796812755_plan-bazilika.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://kumanovomuseum.com/storage/media/1796812882_novoistrazen-prostor-pogled-od-sever.JPG",
+     "caption": ""
+    }
+   ],
+   "category": "Ископувања",
+   "institution": "НУ Музеј Куманово",
+   "place": "Куманово",
+   "site": "Градиште, Пчиња",
+   "source_name": "НУ Музеј Куманово (веб-страница)",
+   "source_url": "https://kumanovomuseum.com/post/zavrseni-ovogodisnite-arxeoloski-istrazuvanja-na-lokalitetot-gradiste-s-pcinjaperfunduan-hulumtimet-arkeologjike-te-ketij-viti-ne-lokalitetin-gradishte-fshati-pcinje",
+   "source_type": "web",
+   "en": {
+    "title": "This year's excavations of the Early Christian church at Gradište near Pčinja completed",
+    "summary": "NI Museum Kumanovo has completed this year's campaign at Gradište near Pčinja, in the central nave of a 5th–6th-century church, where a smoothed mortar floor and a fragment of an ambo parapet were uncovered.",
+    "body": [
+     "The archaeology department of NI Museum Kumanovo has completed this year's planned excavations at the site of Gradište near the village of Pčinja, in the Bislim Gorge. The work took place in the central part of the church's naos, in difficult weather conditions and with an hour-and-a-half walk along mountain paths.",
+     "In the central area a thin layer of white smoothed mortar flooring was uncovered, of the kind usually laid as a base for a mosaic, although no mosaic was ever set there. In the rest of the church the floor was of compacted, levelled clay with floor tiles, of which mainly the impressions now survive.",
+     "A fragment of the upper part of an ambo parapet bearing a cross and floral elements was found. According to the Museum, this was a larger church of developed architecture, 20 m long and 10 m wide, with an annex on the south-west side, which was in use in the 5th–6th centuries and had earlier building phases."
+    ],
+    "fulltext": [
+     "We would like to inform you that the archaeology department of NI Museum Kumanovo has completed this year's planned excavations at the site of Gradište, village of Pčinja, Bislim Gorge.",
+     "Within the planned scope, and in accordance with the archaeological excavation permit, work was carried out in the middle part of the church, that is, in the central part of the naos. The excavations took place in difficult weather conditions, with a 1.5-hour walk along mountain and rocky paths, but we nevertheless managed to complete the research. The uncovered part of the central area showed the existence of a thin layer of white, smoothed mortar floor, which is usually used as a base for mosaics, although nothing of the kind was made here. Perhaps, however, at some stage of construction there was an idea that this space should be decorated with a mosaic. Instead, in the rest of the church a more modest kind of floor was used, made of firmly compacted and levelled clay on which floor tiles were laid. Most of them have been removed and destroyed, but their impressions are clearly visible.",
+     "Several further elements indicate that an ambo was probably placed in this part of the church. Although its base has not yet been uncovered, we hope that it lies in the unexplored area of the western part of the central nave. Reliable evidence of its existence is the fragment found from the upper part of the ambo's parapet, showing part of a cross and floral elements. The present data indicate that this was a larger church with developed architecture, which was in use in the 5th–6th centuries, with earlier building phases. The church is 20 m long and 10 m wide, with an annex on the south-west side, and is located at the eastern end of the settlement, right next to the fortress and the rectangular tower."
+    ],
+    "place": "Kumanovo",
+    "site": "Gradište, Pčinja",
+    "institution": "NI Museum Kumanovo",
+    "source_name": "NI Museum Kumanovo (website)",
+    "captions": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
   {
    "id": "v-868d0aaa",
    "date": "2026-12-04",
