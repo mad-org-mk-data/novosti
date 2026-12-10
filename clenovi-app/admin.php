@@ -62,8 +62,7 @@ function admin_list(): void {
             $hay = mb_strtolower($m['first_name'] . ' ' . $m['last_name'] . ' ' . $m['email'] . ' ' . $m['member_no'] . ' ' . $m['institution'] . ' ' . translit($m['first_name'] . ' ' . $m['last_name']));
             if (!str_contains($hay, mb_strtolower($q))) continue;
         }
-        if ($f === 'photo' || $f === 'nophoto') { if (($f === 'photo') !== (bool)$m['photo']) continue; }
-        elseif ($f === 'noacc' ? $acc !== 'no' : ($f === 'acc' ? $acc !== 'yes' : ($f !== '' && $st['code'] !== $f))) continue;
+        if ($f === 'noacc' ? $acc !== 'no' : ($f === 'acc' ? $acc !== 'yes' : ($f !== '' && $st['code'] !== $f))) continue;
         $list[] = [$m, $st, $acc];
     }
     page_start('Администрација', ['body' => 'admin']);
@@ -82,8 +81,6 @@ function admin_list(): void {
         <option value="inactive"<?= $f === 'inactive' ? ' selected' : '' ?>>мируваат (<?= $cnt['inactive'] ?>)</option>
         <option value="acc"<?= $f === 'acc' ? ' selected' : '' ?>>со лозинка (<?= $cnt['all'] - $cnt['noacc'] ?>)</option>
         <option value="noacc"<?= $f === 'noacc' ? ' selected' : '' ?>>без лозинка (<?= $cnt['noacc'] ?>)</option>
-        <option value="photo"<?= $f === 'photo' ? ' selected' : '' ?>>со фотографија (<?= $cnt['photo'] ?>)</option>
-        <option value="nophoto"<?= $f === 'nophoto' ? ' selected' : '' ?>>без фотографија (<?= $cnt['all'] - $cnt['photo'] ?>)</option>
       </select></label>
       <button class="btn line" type="submit">Прикажи</button>
     </form>
