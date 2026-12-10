@@ -50,6 +50,9 @@ function admin_list(): void {
     $f = (string)($_GET['f'] ?? '');
     $rows = db()->query("SELECT * FROM members ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE")->fetchAll();
     $list = []; $cnt = ['all' => 0, 'active' => 0, 'unpaid' => 0, 'inactive' => 0, 'noacc' => 0];
+    $invited = [];
+    foreach (db()->query("SELECT member_id, MAX(created_at) AS t FROM log WHERE action = 'invite' AND details = 'email sent' GROUP BY member_id") as $r) { $invited[(int)$r['member_id']] = $r['t']; }
+    $ret = http_build_query(array_filter(['f' => $f, 'q' => $q, 'y' => isset($_GET['y']) ? $year : null], fn($v) => $v !== null && $v !== ''));
     foreach ($rows as $m) {
         $st = member_state($m, $year);
         $acc = $m['password_hash'] ? 'yes' : 'no';
@@ -92,7 +95,7 @@ function admin_list(): void {
       <thead><tr><th>Бр.</th><th>Член</th><th>Вид</th><th>Статус <?= $year ?></th><th>Уплата <?= $year ?></th><th>Најава</th></tr></thead>
       <tbody>
       <?php foreach ($list as [$m, $st, $acc]): ?>
-        <tr>
+        <tr id="m<?= (int)$m['id'] ?>">
           <td class="mono"><?= h($m['member_no']) ?></td>
           <td><a href="admin.php?p=member&id=<?= (int)$m['id'] ?>"><strong><?= h($m['last_name'] . ' ' . $m['first_name']) ?></strong></a><br><span class="small muted"><?= h($m['email'] ?: 'нема е-пошта') ?></span></td>
           <td><?= h(cat_label($m['category'])) ?><?= (int)$m['is_admin'] ? ' <span class="tag">админ</span>' : '' ?></td>
@@ -109,7 +112,16 @@ function admin_list(): void {
               </form>
             </details>
             <?php else: ?>—<?php endif; ?></td>
-          <td class="small"><?= $acc === 'yes' ? ($m['last_login'] ? fmt_date($m['last_login']) : 'лозинка поставена') : '<span class="muted">нема лозинка</span>' ?></td>
+          <td class="small"><?php if ($acc === 'yes'): ?><?= $m['last_login'] ? fmt_date($m['last_login']) : 'лозинка поставена' ?>
+            <?php else: $inv = $invited[(int)$m['id']] ?? null; ?><span class="muted">нема лозинка</span>
+            <br><?= $inv ? '<span class="inv-sent">покана: ' . h(date('d.m.Y H:i', strtotime($inv . ' UTC'))) . '</span>' : '<span class="muted">без покана</span>' ?>
+            <?php if ($m['email'] && $m['membership_status'] !== 'removed'): ?>
+            <form method="post" action="admin.php?p=invite" class="inv-one">
+              <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><input type="hidden" name="back" value="list"><input type="hidden" name="ret" value="<?= h($ret) ?>">
+              <button class="btn line sm" type="submit"><?= $inv ? 'Испрати повторно' : 'Испрати покана' ?></button>
+            </form>
+            <?php endif; ?>
+          <?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$list): ?><tr><td colspan="6" class="muted">Нема членови за овој избор.</td></tr><?php endif; ?>
@@ -338,6 +350,13 @@ function admin_invite(array $A): void {
     if ($m['membership_status'] === 'removed') { flash('Членството е престанато – прво сменете го статусот.', 'err'); redirect('admin.php?p=member&id=' . $m['id']); }
     $r = send_invite($m, (int)$A['id']);
     $_SESSION['last_link'][$m['id']] = $r['link'];
+    if (post('back') === 'list') {
+        $name = $m['first_name'] . ' ' . $m['last_name'];
+        flash($r['ok'] ? 'Поканата е испратена до ' . $name . ' (' . $m['email'] . ').' : 'Поканата до ' . $name . ' не можеше да се испрати. Отворете ја страницата на членот за да ја копирате врската.', $r['ok'] ? 'ok' : 'err');
+        parse_str((string)post('ret'), $qs);
+        $qs = array_intersect_key($qs, ['f' => 1, 'q' => 1, 'y' => 1]);
+        redirect('admin.php' . ($qs ? '?' . http_build_query($qs) : '') . '#m' . (int)$m['id']);
+    }
     flash($r['ok'] ? 'Пораката е испратена на ' . $m['email'] . '.' : ($m['email'] ? 'Пораката не можеше да се испрати. Копирајте ја врската подолу и испратете ја сами.' : 'Членот нема е-пошта. Копирајте ја врската подолу и испратете ја сами.'), $r['ok'] ? 'ok' : 'err');
     redirect('admin.php?p=member&id=' . $m['id']);
 }
@@ -351,10 +370,16 @@ function admin_invite_all(array $A): void {
         AND NOT EXISTS (SELECT 1 FROM log l WHERE l.member_id = m.id AND l.action = 'invite' AND l.details = 'email sent' AND l.created_at > datetime('now', '-7 days'))
         ORDER BY m.last_name COLLATE NOCASE, m.first_name COLLATE NOCASE")->fetchAll();
     $batch = array_slice($rows, 0, 20);
-    $ok = 0; $fail = 0;
-    foreach ($batch as $m) { send_invite($m, (int)$A['id'])['ok'] ? $ok++ : $fail++; usleep(300000); }
+    $sent = []; $failed = [];
+    foreach ($batch as $m) {
+        $name = $m['first_name'] . ' ' . $m['last_name'];
+        if (send_invite($m, (int)$A['id'])['ok']) $sent[] = $name; else $failed[] = $name;
+        usleep(300000);
+    }
     $left = count($rows) - count($batch);
-    flash("Испратени покани: $ok" . ($fail ? ", неуспешни: $fail" : '') . '.' . ($left > 0 ? " Преостануваат уште $left – притиснете „Испрати покани“ повторно." : ' Поканите се испратени до сите.'), $fail ? 'err' : 'ok');
+    flash('Испратени покани: ' . count($sent) . ($sent ? ' – ' . implode(', ', $sent) : '') . '.'
+        . ($failed ? ' Неуспешни: ' . implode(', ', $failed) . '.' : '')
+        . ($left > 0 ? " Преостануваат уште $left – притиснете „Испрати покани“ повторно." : ' Поканите се испратени до сите.'), $failed ? 'err' : 'ok');
     redirect('admin.php?f=noacc');
 }
 
