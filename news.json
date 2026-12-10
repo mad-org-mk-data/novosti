@@ -2,6 +2,50 @@
  "updated": "2026-12-10",
  "items": [
   {
+   "id": "v-izlprl26",
+   "date": "2026-12-10",
+   "title": "Покана: изложба „Монети на античките македонски кралеви и автономни области и градови“ во Прилеп",
+   "summary": "НУ Завод и музеј – Прилеп ја отвора изложбата „Монети на античките македонски кралеви и автономни области и градови“ од својата нумизматичка збирка, во среда, 16 декември 2026 година, во 18 часот.",
+   "body": [
+    "НУ Завод и музеј – Прилеп покани на отворањето на изложбата „Монети на античките македонски кралеви и автономни области и градови“, која ќе се отвори во среда, 16 декември 2026 година, во 18 часот.",
+    "На изложбата ќе бидат претставени монети од нумизматичката збирка на НУ Завод и музеј – Прилеп."
+   ],
+   "facts": [
+    "Изложба: Монети на античките македонски кралеви и автономни области и градови",
+    "Збирка: Нумизматичка збирка на НУ Завод и музеј – Прилеп",
+    "Отворање: среда, 16 декември 2026, 18 часот",
+    "Место: Прилеп"
+   ],
+   "images": [
+    {
+     "src": "img/news/izlozba-moneti-prilep-2026.jpg",
+     "caption": "Покана за изложбата"
+    }
+   ],
+   "category": "Изложби",
+   "institution": "НУ Завод и музеј – Прилеп",
+   "place": "Прилеп",
+   "site": "",
+   "source_name": "НУ Завод и музеј – Прилеп (покана)",
+   "source_url": "",
+   "source_type": "web",
+   "en": {
+    "title": "Invitation: exhibition “Coins of the Ancient Macedonian Kings and of Autonomous Regions and Cities” in Prilep",
+    "summary": "NI Institute and Museum – Prilep is opening the exhibition “Coins of the Ancient Macedonian Kings and of Autonomous Regions and Cities” from its numismatic collection on Wednesday, 16 December 2026, at 6 pm.",
+    "body": [
+     "NI Institute and Museum – Prilep invites the public to the opening of the exhibition “Coins of the Ancient Macedonian Kings and of Autonomous Regions and Cities”, on Wednesday, 16 December 2026, at 6 pm.",
+     "The exhibition will present coins from the numismatic collection of NI Institute and Museum – Prilep."
+    ],
+    "place": "Prilep",
+    "site": "",
+    "institution": "NI Institute and Museum – Prilep",
+    "source_name": "NI Institute and Museum – Prilep (invitation)",
+    "captions": [
+     "Invitation to the exhibition"
+    ]
+   }
+  },
+  {
    "id": "v-1a8e2846",
    "date": "2026-12-09",
    "title": "Завршија овогодишните ископувања на ранохристијанската црква на Градиште кај Пчиња",
