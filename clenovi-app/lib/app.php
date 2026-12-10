@@ -336,54 +336,67 @@ function send_mail(string $to, string $subject, string $body): bool {
     return @mail($to, $subj, $body, implode("\r\n", $headers), '-f' . cfg('mail_from'));
 }
 
-// Мал SMTP-клиент (Gmail: smtp.gmail.com, 465/ssl или 587/tls, AUTH LOGIN со лозинка за апликација)
-function smtp_send(string $to, string $subjEncoded, string $body, string $fromNameEncoded): bool {
+// Мал SMTP-клиент (Gmail: smtp.gmail.com, 465/ssl или 587/tls, AUTH LOGIN со лозинка за апликација).
+// Една врска се користи за сите пораки во едно барање (пр. покани до повеќе членови), за Gmail да не ја успорува.
+function smtp_conn(bool $reset = false) {
+    static $fp = null;
+    if ($reset) { if ($fp) { @fwrite($fp, "QUIT\r\n"); @fclose($fp); } $fp = null; return null; }
+    if ($fp && !feof($fp)) return $fp;
     $host = cfg('smtp_host'); $port = (int)cfg('smtp_port'); $sec = cfg('smtp_secure');
     $user = (string)cfg('smtp_user'); $pass = str_replace(' ', '', (string)cfg('smtp_pass'));
-    if ($user === '' || $pass === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    if ($user === '' || $pass === '') return null;
     $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true]]);
-    $fp = @stream_socket_client(($sec === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $errstr, 20, STREAM_CLIENT_CONNECT, $ctx);
-    if (!$fp) { error_log("MAD mail: connect $host:$port failed: $errstr"); return false; }
-    stream_set_timeout($fp, 20);
-    $read = function () use ($fp): string {
-        $data = '';
-        while (($line = fgets($fp, 1024)) !== false) { $data .= $line; if (strlen($line) < 4 || $line[3] === ' ') break; }
-        return $data;
-    };
-    $cmd = function (string $c, array $okCodes, string $label = '') use ($fp, $read): bool {
-        if ($c !== '') fwrite($fp, $c . "\r\n");
-        $r = $read();
-        $ok = in_array((int)substr($r, 0, 3), $okCodes, true);
-        // во дневникот никогаш не се запишуваат корисничкото име и лозинката
-        if (!$ok) error_log('MAD mail: SMTP ' . ($label ?: strtok($c ?: 'greeting', ' :')) . ' → ' . substr(trim($r), 0, 200));
-        return $ok;
-    };
+    $c = @stream_socket_client(($sec === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $errstr, 20, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$c) { error_log("MAD mail: connect $host:$port failed: $errstr"); return null; }
+    stream_set_timeout($c, 20);
     $me = parse_url((string)cfg('base_url'), PHP_URL_HOST) ?: 'localhost';
-    $ok = $cmd('', [220]) && $cmd('EHLO ' . $me, [250]);
+    $ok = smtp_cmd($c, '', [220]) && smtp_cmd($c, 'EHLO ' . $me, [250]);
     if ($ok && $sec === 'tls') {
-        $ok = $cmd('STARTTLS', [220]) && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT) && $cmd('EHLO ' . $me, [250]);
+        $ok = smtp_cmd($c, 'STARTTLS', [220]) && stream_socket_enable_crypto($c, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT) && smtp_cmd($c, 'EHLO ' . $me, [250]);
     }
-    $ok = $ok && $cmd('AUTH LOGIN', [334]) && $cmd(base64_encode($user), [334], 'username') && $cmd(base64_encode($pass), [235], 'password (провери ја лозинката за апликација)');
-    $from = cfg('mail_from');
-    $ok = $ok && $cmd('MAIL FROM:<' . $from . '>', [250]) && $cmd('RCPT TO:<' . $to . '>', [250, 251]) && $cmd('DATA', [354]);
-    if ($ok) {
-        $msg = implode("\r\n", [
-            'Date: ' . date('r'),
-            'From: ' . $fromNameEncoded . ' <' . $from . '>',
-            'To: <' . $to . '>',
-            'Reply-To: ' . cfg('mail_reply_to'),
-            'Subject: ' . $subjEncoded,
-            'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $me . '>',
-            'MIME-Version: 1.0',
-            'Content-Type: text/plain; charset=UTF-8',
-            'Content-Transfer-Encoding: base64',
-        ]) . "\r\n\r\n" . chunk_split(base64_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $body))), 76, "\r\n");
-        fwrite($fp, $msg . ".\r\n");
-        $ok = $cmd('', [250]);
-    }
-    @fwrite($fp, "QUIT\r\n");
-    fclose($fp);
+    $ok = $ok && smtp_cmd($c, 'AUTH LOGIN', [334]) && smtp_cmd($c, base64_encode($user), [334], 'username') && smtp_cmd($c, base64_encode($pass), [235], 'password (провери ја лозинката за апликација)');
+    if (!$ok) { @fwrite($c, "QUIT\r\n"); @fclose($c); return null; }
+    $fp = $c;
+    static $registered = false;
+    if (!$registered) { register_shutdown_function(function () { smtp_conn(true); }); $registered = true; }
+    return $fp;
+}
+function smtp_cmd($fp, string $c, array $okCodes, string $label = ''): bool {
+    if ($c !== '') fwrite($fp, $c . "\r\n");
+    $r = '';
+    while (($line = fgets($fp, 1024)) !== false) { $r .= $line; if (strlen($line) < 4 || $line[3] === ' ') break; }
+    $ok = in_array((int)substr($r, 0, 3), $okCodes, true);
+    // во дневникот никогаш не се запишуваат корисничкото име и лозинката
+    if (!$ok) error_log('MAD mail: SMTP ' . ($label ?: strtok($c ?: 'greeting', ' :')) . ' → ' . substr(trim($r), 0, 200));
     return $ok;
+}
+function smtp_send(string $to, string $subjEncoded, string $body, string $fromNameEncoded): bool {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    $me = parse_url((string)cfg('base_url'), PHP_URL_HOST) ?: 'localhost';
+    $from = cfg('mail_from');
+    $msg = implode("\r\n", [
+        'Date: ' . date('r'),
+        'From: ' . $fromNameEncoded . ' <' . $from . '>',
+        'To: <' . $to . '>',
+        'Reply-To: ' . cfg('mail_reply_to'),
+        'Subject: ' . $subjEncoded,
+        'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $me . '>',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+    ]) . "\r\n\r\n" . chunk_split(base64_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $body))), 76, "\r\n");
+    for ($try = 0; $try < 2; $try++) {
+        $fp = smtp_conn();
+        if (!$fp) return false;
+        if (smtp_cmd($fp, 'MAIL FROM:<' . $from . '>', [250])) {
+            $ok = smtp_cmd($fp, 'RCPT TO:<' . $to . '>', [250, 251]) && smtp_cmd($fp, 'DATA', [354]);
+            if ($ok) { fwrite($fp, $msg . ".\r\n"); $ok = smtp_cmd($fp, '', [250]); }
+            if (!$ok) { smtp_cmd($fp, 'RSET', [250]); }
+            return $ok;
+        }
+        smtp_conn(true); // врската е прекината или одбиена – нова врска и уште еден обид
+    }
+    return false;
 }
 
 // Поздрав во е-поштата – без име и титула (претседателот: „Почитувани,“ е подобро)

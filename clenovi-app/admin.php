@@ -127,7 +127,7 @@ function admin_list(): void {
     <form method="post" action="admin.php?p=invite_all" class="panel invite-all">
       <?= csrf_field() ?>
       <div class="panel-k">Покани</div>
-      <p>Испрати покана за поставување лозинка до сите членови што имаат е-пошта, а уште немаат лозинка и не добиле покана во последните 7 дена.</p>
+      <p>Испрати покана за поставување лозинка до членовите што имаат е-пошта, а уште немаат лозинка и не добиле покана во последните 7 дена. Се праќаат најмногу 20 покани одеднаш; ако останат уште, копчето притиснете го повторно.</p>
       <button class="btn gold" type="submit">Испрати покани</button>
     </form>
     <?php endif; ?>
@@ -344,11 +344,17 @@ function admin_invite(array $A): void {
 
 function admin_invite_all(array $A): void {
     check_csrf();
+    @ignore_user_abort(true);
+    @set_time_limit(300);
+    // прескокни ги членовите на кои поканата е навистина испратена во последните 7 дена
     $rows = db()->query("SELECT m.* FROM members m WHERE m.email IS NOT NULL AND m.email <> '' AND m.password_hash IS NULL AND m.membership_status <> 'removed'
-        AND NOT EXISTS (SELECT 1 FROM tokens t WHERE t.member_id = m.id AND t.purpose = 'invite' AND t.expires_at > " . (time() + cfg('invite_hours') * 3600 - 7 * 86400) . ")")->fetchAll();
+        AND NOT EXISTS (SELECT 1 FROM log l WHERE l.member_id = m.id AND l.action = 'invite' AND l.details = 'email sent' AND l.created_at > datetime('now', '-7 days'))
+        ORDER BY m.last_name COLLATE NOCASE, m.first_name COLLATE NOCASE")->fetchAll();
+    $batch = array_slice($rows, 0, 20);
     $ok = 0; $fail = 0;
-    foreach ($rows as $m) { send_invite($m, (int)$A['id'])['ok'] ? $ok++ : $fail++; }
-    flash("Испратени покани: $ok" . ($fail ? ", неуспешни: $fail" : '') . '.', $fail ? 'err' : 'ok');
+    foreach ($batch as $m) { send_invite($m, (int)$A['id'])['ok'] ? $ok++ : $fail++; usleep(300000); }
+    $left = count($rows) - count($batch);
+    flash("Испратени покани: $ok" . ($fail ? ", неуспешни: $fail" : '') . '.' . ($left > 0 ? " Преостануваат уште $left – притиснете „Испрати покани“ повторно." : ' Поканите се испратени до сите.'), $fail ? 'err' : 'ok');
     redirect('admin.php?f=noacc');
 }
 
