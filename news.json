@@ -1,6 +1,49 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "items": [
+  {
+   "id": "v-izlprl26",
+   "date": "2026-12-11",
+   "title": "Во Прилеп ќе биде отворена изложба на монети на античките македонски кралеви и автономни области и градови",
+   "summary": "Изложба со монети од нумизматичката збирка на НУ Завод и музеј – Прилеп ќе биде отворена на 16 декември 2026 година.",
+   "body": [
+    "Во среда, 16 декември 2026 година, во 18 часот, НУ Завод и музеј – Прилеп ќе ја отвори изложбата „Монети на античките македонски кралеви и автономни области и градови“, на која ќе бидат претставени монети од нумизматичката збирка на институцијата. Автори на изложбата се археолозите Душко Темелкоски и Владимир Крстески."
+   ],
+   "facts": [
+    "Изложба: Монети на античките македонски кралеви и автономни области и градови",
+    "Автори: Душко Темелкоски и Владимир Крстески",
+    "Збирка: Нумизматичка збирка на НУ Завод и музеј – Прилеп",
+    "Отворање: среда, 16 декември 2026, 18 часот",
+    "Место: Прилеп"
+   ],
+   "images": [
+    {
+     "src": "img/news/izlozba-moneti-prilep-2026.jpg",
+     "caption": ""
+    }
+   ],
+   "category": "Изложби",
+   "institution": "НУ Завод и музеј – Прилеп",
+   "place": "Прилеп",
+   "site": "",
+   "source_name": "НУ Завод и музеј – Прилеп",
+   "source_url": "",
+   "source_type": "web",
+   "en": {
+    "title": "Exhibition of coins of the ancient Macedonian kings and of autonomous regions and cities to open in Prilep",
+    "summary": "An exhibition of coins from the numismatic collection of NI Institute and Museum – Prilep will open on 16 December 2026.",
+    "body": [
+     "On Wednesday, 16 December 2026, at 6 pm, NI Institute and Museum – Prilep will open the exhibition “Coins of the Ancient Macedonian Kings and of Autonomous Regions and Cities”, presenting coins from the institution's numismatic collection. The authors of the exhibition are the archaeologists Duško Temelkoski and Vladimir Krsteski."
+    ],
+    "place": "Prilep",
+    "site": "",
+    "institution": "NI Institute and Museum – Prilep",
+    "source_name": "NI Institute and Museum – Prilep",
+    "captions": [
+     ""
+    ]
+   }
+  },
   {
    "id": "v-16d32138",
    "date": "2026-12-10",
