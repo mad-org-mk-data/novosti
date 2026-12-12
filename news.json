@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "items": [
   {
    "id": "v-izlprl26",
@@ -41,6 +41,53 @@
     "source_name": "NI Institute and Museum – Prilep",
     "captions": [
      ""
+    ]
+   }
+  },
+  {
+   "id": "v-7838d3d4",
+   "date": "2026-12-11",
+   "title": "Конференција во МАНУ за културното наследство изнесено од Македонија",
+   "summary": "Во МАНУ се одржа конференција за македонското културно наследство што се наоѓа надвор од земјата и за можностите за негово враќање, меѓу другото и за археолошките предмети од Требеништа и материјалите од Стоби.",
+   "body": [
+    "Во Македонската академија на науките и уметностите на 11 декември се одржа конференција посветена на македонското културно наследство и современите тенденции за реституција и враќање на културните добра што денес се наоѓаат надвор од Македонија. Организатор е Истражувачкиот центар за културно наследство „Цветан Грозданов“ при МАНУ, а конференцијата ја отвори академик Вера Битракова-Грозданова.",
+    "Меѓу темите поврзани со археолошкото наследство, Александра Николоска ги претстави античките скулптури од Македонија во европските музеи, Паско Кузман зборуваше за археолошките предмети од Требеништа што се чуваат надвор од Македонија, а Силвана Блажевска и Гоце Павловски за археолошките материјали од Стоби во музеј во Белград.",
+    "Беа претставени и ракописното наследство во Бугарија и Албанија, дигиталната збирка на слепченските ракописи и Шарената џамија во Тетово, а претставници на Министерството за култура и туризам и на Управата за заштита на културното наследство зборуваа за процесите на реституција и за македонското наследство надвор од границите."
+   ],
+   "facts": [
+    "Датум: 11 декември 2026, 11 часот",
+    "Место: МАНУ",
+    "Организатор: Истражувачки центар за културно наследство „Цветан Грозданов“ при МАНУ",
+    "Тема: реституција и враќање на културното наследство изнесено од Македонија",
+    "Археолошки теми: Требеништа, Стоби, антички скулптури во европските музеи"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2023/01/Trebeniste-2.jpg",
+     "caption": "Архива / Фото: Игор Ефтимовски"
+    }
+   ],
+   "category": "Конференции и предавања",
+   "institution": "Македонска академија на науките и уметностите – Истражувачки центар за културно наследство „Цветан Грозданов“",
+   "place": "Скопје",
+   "site": "",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/kulturnoto-nasledstvo-e-izneseno-od-makedonija/",
+   "source_type": "web",
+   "en": {
+    "title": "Conference at MANU on cultural heritage taken out of Macedonia",
+    "summary": "A conference at the Macedonian Academy of Sciences and Arts discussed Macedonian cultural heritage held abroad and the possibilities for its return, including archaeological objects from Trebenište and material from Stobi.",
+    "body": [
+     "A conference devoted to Macedonian cultural heritage and current trends in the restitution and return of cultural property now held outside Macedonia took place at the Macedonian Academy of Sciences and Arts on 11 December. It was organised by the Cvetan Grozdanov Research Centre for Cultural Heritage at MANU and opened by Academician Vera Bitrakova-Grozdanova.",
+     "Among the topics concerning archaeological heritage, Aleksandra Nikoloska presented ancient sculptures from Macedonia in European museums, Pasko Kuzman spoke about archaeological objects from Trebenište kept outside Macedonia, and Silvana Blaževska and Goce Pavlovski about archaeological material from Stobi in a museum in Belgrade.",
+     "The manuscript heritage in Bulgaria and Albania, the digital collection of the Slepče manuscripts and the Painted Mosque in Tetovo were also presented, while representatives of the Ministry of Culture and Tourism and of the Directorate for the Protection of Cultural Heritage spoke about restitution procedures and Macedonian heritage beyond the country's borders."
+    ],
+    "place": "Skopje",
+    "site": "",
+    "institution": "Macedonian Academy of Sciences and Arts – Cvetan Grozdanov Research Centre for Cultural Heritage",
+    "source_name": "Umno.mk",
+    "captions": [
+     "Archive / Photo: Igor Eftimovski"
     ]
    }
   },
@@ -7971,7 +8018,7 @@
     "site": "Isar",
     "captions": []
    },
-   "ft_tries": 2
+   "ft_tries": 3
   },
   {
    "id": "v-1303f811",
