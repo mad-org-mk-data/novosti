@@ -1,6 +1,51 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "items": [
+  {
+   "id": "v-08a62156",
+   "date": "2026-12-15",
+   "title": "Златната маска од Корошишта првпат пред јавноста на 17 декември",
+   "summary": "Во четврток, 17 декември, Националниот археолошки музеј ќе ги претстави резултатите од годинешните археолошки ископувања, а истиот ден првпат ќе биде изложена златната погребна маска од архајската некропола кај Корошишта.",
+   "body": [
+    "Националниот археолошки музеј во четврток, 17 декември 2026 година, во 11 часот ќе ги претстави резултатите, откритијата и новите сознанија од археолошките ископувања спроведени оваа година низ Македонија. За нив ќе зборуваат раководителите на ископувањата.",
+    "Истиот ден, од 13:30 до 18 часот, пред јавноста првпат ќе биде изложена златната погребна маска од архајската некропола кај Корошишта, Струшко."
+   ],
+   "facts": [
+    "Датум: 17 декември 2026",
+    "Презентација на резултатите: 11 часот",
+    "Изложување на маската: 13:30–18:00 часот",
+    "Институција: Национален археолошки музеј – Скопје",
+    "Локалитет: архајска некропола кај Корошишта"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/12/zlatna-maska.jpg",
+     "caption": ""
+    }
+   ],
+   "category": "Изложби",
+   "institution": "Национален археолошки музеј – Скопје",
+   "place": "Скопје",
+   "site": "Некропола кај Корошишта",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/zlatnata-maska-od-strushko-koroshishta-za-prvpat/",
+   "source_type": "web",
+   "en": {
+    "title": "Gold mask from Korošišta to go on public display for the first time on 17 December",
+    "summary": "On Thursday 17 December the National Archaeological Museum will present the results of this year's archaeological excavations, and on the same day the gold funerary mask from the Archaic necropolis near Korošišta will be exhibited for the first time.",
+    "body": [
+     "At 11 am on Thursday 17 December 2026 the National Archaeological Museum will present the results, discoveries and new findings of the archaeological excavations carried out across Macedonia this year. The directors of the excavations will speak about them.",
+     "On the same day, from 1.30 pm to 6 pm, the gold funerary mask from the Archaic necropolis near Korošišta, in the Struga area, will be shown to the public for the first time."
+    ],
+    "place": "Skopje",
+    "site": "Necropolis near Korošišta",
+    "institution": "National Archaeological Museum – Skopje",
+    "source_name": "Umno.mk",
+    "captions": [
+     ""
+    ]
+   }
+  },
   {
    "id": "v-izlprl26",
    "date": "2026-12-11",
