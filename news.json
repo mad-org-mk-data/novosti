@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "items": [
   {
    "id": "v-5d0ba6b1",
@@ -59,6 +59,48 @@
    }
   },
   {
+   "id": "v-db6c3913",
+   "date": "2026-12-16",
+   "title": "Во Прилеп отворена изложба на монети на античките македонски кралеви и градови",
+   "summary": "НУ Завод и музеј – Прилеп ѝ претстави на јавноста 115 монети од својата нумизматичка збирка, пронајдени при археолошки истражувања во Пелагонија и Мариово. Монетите се изложени во шест витрини, а во уште две се прикажани археолошки предмети со мотиви што често се среќаваат на лицето и опачината на монетите.",
+   "body": [],
+   "facts": [
+    "Изложба: монети на античките македонски кралеви и градови",
+    "Изложени: 115 монети",
+    "Автор на изложбата: Владимир Крстески",
+    "Потекло на монетите: археолошки наоди од Пелагонија и Мариово",
+    "Целата збирка: 183 монети на македонските кралеви и 128 монети на македонски градови и области",
+    "Директорка на установата: Мимоза Христоска",
+    "Институција: НУ Завод и музеј – Прилеп",
+    "Датум: 16 декември 2026"
+   ],
+   "images": [
+    {
+     "src": "https://mia.mk/images/20261216201007_big_730x400_47.webp",
+     "caption": ""
+    }
+   ],
+   "category": "Изложби",
+   "institution": "НУ Завод и музеј – Прилеп",
+   "place": "Прилеп",
+   "site": "",
+   "source_name": "МИА (медиум)",
+   "source_url": "https://mia.mk/story/%D0%B8%D0%B7%D0%BB%D0%BE%D0%B6%D0%B1%D0%B0-%D0%BD%D0%B0-%D0%BF%D1%80%D0%B8%D0%BB%D0%B5%D0%BF%D1%81%D0%BA%D0%B8%D0%BE%D1%82-%D0%BC%D1%83%D0%B7%D0%B5%D1%98-%D0%BD%D0%B0-%D0%BC%D0%BE%D0%BD%D0%B5%D1%82%D0%B8-%D0%BD%D0%B0-%D0%B0%D0%BD%D1%82%D0%B8%D1%87%D0%BA%D0%B8%D1%82%D0%B5-%D0%BC%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D1%81%D0%BA%D0%B8-%D0%BA%D1%80%D0%B0%D0%BB%D0%B5%D0%B2%D0%B8-%D0%B8-%D0%B3%D1%80%D0%B0%D0%B4%D0%BE%D0%B2%D0%B8",
+   "source_type": "web",
+   "en": {
+    "title": "Exhibition of coins of the ancient Macedonian kings and cities opens in Prilep",
+    "summary": "NI Institute and Museum – Prilep has presented to the public 115 coins from its numismatic collection, found during archaeological research in Pelagonia and Mariovo. The coins are displayed in six showcases, while two more contain archaeological objects with motifs that often appear on the obverse and reverse of the coins.",
+    "body": [],
+    "place": "Prilep",
+    "site": "",
+    "institution": "NI Institute and Museum – Prilep",
+    "source_name": "MIA (media)",
+    "captions": [
+     ""
+    ]
+   }
+  },
+  {
    "id": "v-08a62156",
    "date": "2026-12-15",
    "title": "Златната маска од Корошишта првпат пред јавноста на 17 декември",
@@ -102,7 +144,7 @@
      ""
     ]
    },
-   "ft_tries": 1
+   "ft_tries": 2
   },
   {
    "id": "v-aff0b786",
@@ -196,49 +238,6 @@
     ]
    },
    "ft_tries": 1
-  },
-  {
-   "id": "v-izlprl26",
-   "date": "2026-12-11",
-   "title": "Во Прилеп ќе биде отворена изложба на монети на античките македонски кралеви и автономни области и градови",
-   "summary": "Изложба со монети од нумизматичката збирка на НУ Завод и музеј – Прилеп ќе биде отворена на 16 декември 2026 година.",
-   "body": [
-    "Во среда, 16 декември 2026 година, во 18 часот, НУ Завод и музеј – Прилеп ќе ја отвори изложбата „Монети на античките македонски кралеви и автономни области и градови“, на која ќе бидат претставени монети од нумизматичката збирка на институцијата. Автори на изложбата се археолозите Душко Темелкоски и Владимир Крстески."
-   ],
-   "facts": [
-    "Изложба: Монети на античките македонски кралеви и автономни области и градови",
-    "Автори: Душко Темелкоски и Владимир Крстески",
-    "Збирка: Нумизматичка збирка на НУ Завод и музеј – Прилеп",
-    "Отворање: среда, 16 декември 2026, 18 часот",
-    "Место: Прилеп"
-   ],
-   "images": [
-    {
-     "src": "img/news/izlozba-moneti-prilep-2026.jpg",
-     "caption": ""
-    }
-   ],
-   "category": "Изложби",
-   "institution": "НУ Завод и музеј – Прилеп",
-   "place": "Прилеп",
-   "site": "",
-   "source_name": "НУ Завод и музеј – Прилеп",
-   "source_url": "",
-   "source_type": "web",
-   "en": {
-    "title": "Exhibition of coins of the ancient Macedonian kings and of autonomous regions and cities to open in Prilep",
-    "summary": "An exhibition of coins from the numismatic collection of NI Institute and Museum – Prilep will open on 16 December 2026.",
-    "body": [
-     "On Wednesday, 16 December 2026, at 6 pm, NI Institute and Museum – Prilep will open the exhibition “Coins of the Ancient Macedonian Kings and of Autonomous Regions and Cities”, presenting coins from the institution's numismatic collection. The authors of the exhibition are the archaeologists Duško Temelkoski and Vladimir Krsteski."
-    ],
-    "place": "Prilep",
-    "site": "",
-    "institution": "NI Institute and Museum – Prilep",
-    "source_name": "NI Institute and Museum – Prilep",
-    "captions": [
-     ""
-    ]
-   }
   },
   {
    "id": "v-7838d3d4",
