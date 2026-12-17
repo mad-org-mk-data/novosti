@@ -2,6 +2,63 @@
  "updated": "2026-12-17",
  "items": [
   {
+   "id": "v-7b1ac71e",
+   "date": "2026-12-17",
+   "title": "Златната маска од Корошишта изложена во Националниот археолошки музеј",
+   "summary": "Златната погребна маска и златните наоди од локалитетот Расница кај Корошишта, датирани во VI век п.н.е., беа претставени во Националниот археолошки музеј во Скопје, заедно со резултатите од годинешните археолошки истражувања. Музејот во 2026 година истражувал на 17 локалитети.",
+   "body": [],
+   "facts": [
+    "Локалитет: Расница кај Корошишта, Струшко",
+    "Период: VI век п.н.е.",
+    "Раководител на истражувањата: Перо Арџанлиев",
+    "Наоди од гробот: златна маска обликувана според отворот на шлемот, фолија за дланката, розети, сребрена игла со позлата, прстен, бронзен штит и шлем",
+    "За конзервација: уште 60–70 предмети од гробот",
+    "Претставени истражувања: Споменик (Голема Пешт) кај Црничани, Ограѓе кај Орман, подводни истражувања на Врбник кај Струга, Градиште кај Долно Лакочереј",
+    "Институција: Национален археолошки музеј – Скопје",
+    "Датум: 17 декември 2026"
+   ],
+   "images": [
+    {
+     "src": "https://www.vecer.press/wp-content/uploads/2026/12/viber_image_2026-12-17_13-52-09-322.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://www.vecer.press/wp-content/uploads/2026/12/viber_image_2026-12-17_13-52-08-744.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://www.vecer.press/wp-content/uploads/2026/12/viber_image_2026-12-17_13-52-08-882.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://www.vecer.press/wp-content/uploads/2026/12/viber_image_2026-12-17_13-52-09-905.jpg",
+     "caption": ""
+    }
+   ],
+   "category": "Изложби",
+   "institution": "Национален археолошки музеј – Скопје",
+   "place": "Скопје",
+   "site": "Расница, Корошишта",
+   "source_name": "Вечер (медиум)",
+   "source_url": "https://www.vecer.press/zlatnata-maska-od-koroshishtaa-go-otkri-svojot-raskosh-i-neproczenlivata-vrednost/",
+   "source_type": "web",
+   "en": {
+    "title": "Gold mask from Korošišta exhibited at the National Archaeological Museum",
+    "summary": "The gold funerary mask and gold finds from the site of Rasnica near Korošišta, dated to the 6th century BC, were presented at the National Archaeological Museum in Skopje together with the results of this year's archaeological research. The museum carried out research at 17 sites in 2026.",
+    "body": [],
+    "place": "Skopje",
+    "site": "Rasnica, Korošišta",
+    "institution": "National Archaeological Museum – Skopje",
+    "source_name": "Večer (media)",
+    "captions": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
    "id": "v-5d0ba6b1",
    "date": "2026-12-16",
    "title": "Дојран подготвува музеј на вода со наоди од праисториската населба Мрдаја",
@@ -96,6 +153,57 @@
     "institution": "NI Institute and Museum – Prilep",
     "source_name": "MIA (media)",
     "captions": [
+     ""
+    ]
+   }
+  },
+  {
+   "id": "v-f6694025",
+   "date": "2026-12-16",
+   "title": "Со свечена академија одбележани 80 години од Институтот за историја на уметноста и археологија",
+   "summary": "На академијата „Знаење. Наследство. Иднина“ на Филозофскиот факултет во Скопје, поранешни и сегашни професори, студенти и соработници ги одбележаа осумте децении на Институтот за историја на уметноста и археологија.",
+   "body": [
+    "Проф. д-р Антонио Јакимовски потсети дека почетоците на наставата по археологија и историја на уметноста на Филозофскиот факултет се постари од Институтот и дека во 1924 година е формирана првата археолошка збирка, од која произлегол првиот музеј. Систематските истражувања започнале во 1946 година. Деканот проф. д-р Оливер Бакрески зборуваше за улогата на Институтот во проучувањето и зачувувањето на минатото.",
+    "Проф. д-р Елизабета Димитрова им оддаде почит на своите професори, меѓу нив Петар Миљковиќ-Пепек, Иван Микулчиќ и Цветан Грозданов, и изрази надеж дека археологијата и историјата на уметноста повторно ќе бидат под еден покрив. Проф. д-р Виктор Лилчиќ ги повика општините да му посветат поголемо внимание на културното наследство и да го вклучат во својот развој.",
+    "Проф. д-р Ирена Теодора Весевска даде хронолошки преглед на осумте децении, со фотографии од клучни моменти и од теренски истражувања низ Македонија. Таа потсети дека од Институтот произлегле четворица академици: Димче Коцо, Блага Алексова, Цветан Грозданов и Вера Битракова-Грозданова."
+   ],
+   "facts": [
+    "Настан: академија „Знаење. Наследство. Иднина“",
+    "Повод: 80 години од основањето на Институтот (1946–2026)",
+    "Место: Филозофски факултет, Скопје",
+    "Говорници: Антонио Јакимовски, Оливер Бакрески, Елизабета Димитрова, Виктор Лилчиќ, Ирена Теодора Весевска"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/12/Inst-80-1.jpg",
+     "caption": ""
+    },
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/12/Inst-80-3-1.jpg",
+     "caption": ""
+    }
+   ],
+   "category": "Друго",
+   "institution": "Филозофски факултет – Скопје, Институт за историја на уметноста и археологија",
+   "place": "Скопје",
+   "site": "",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/znaenje-nasledstvo-idnina-80-godini/",
+   "source_type": "web",
+   "en": {
+    "title": "Ceremony marks 80 years of the Institute of Art History and Archaeology",
+    "summary": "At the ceremony “Knowledge. Heritage. Future” at the Faculty of Philosophy in Skopje, former and current professors, students and associates marked eight decades of the Institute of Art History and Archaeology.",
+    "body": [
+     "Prof. Antonio Jakimovski recalled that the teaching of archaeology and art history at the Faculty of Philosophy began before the Institute was founded, and that the first archaeological collection, from which the first museum developed, was formed in 1924. Systematic research began in 1946. The Dean, Prof. Oliver Bakreski, spoke about the Institute's role in studying and preserving the past.",
+     "Prof. Elizabeta Dimitrova paid tribute to her teachers, among them Petar Miljković-Pepek, Ivan Mikulčić and Cvetan Grozdanov, and expressed the hope that archaeology and art history would once again be under one roof. Prof. Viktor Lilčić Adams called on municipalities to pay greater attention to cultural heritage and to include it in their development.",
+     "Prof. Irena Teodora Vesevska gave a chronological overview of the eight decades, with photographs of key moments and of fieldwork across Macedonia. She recalled that the Institute had produced four academicians: Dimče Koco, Blaga Aleksova, Cvetan Grozdanov and Vera Bitrakova-Grozdanova."
+    ],
+    "place": "Skopje",
+    "site": "",
+    "institution": "Faculty of Philosophy – Skopje, Institute of Art History and Archaeology",
+    "source_name": "Umno.mk",
+    "captions": [
+     "",
      ""
     ]
    }
