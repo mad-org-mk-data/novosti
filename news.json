@@ -1,6 +1,56 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-21",
  "items": [
+  {
+   "id": "v-96058cff",
+   "date": "2026-12-21",
+   "title": "Изложбата „Непенте – еликсир од Земјата на Сонцето“ гостува во Белград",
+   "summary": "Во Македонскиот културно-информативен центар во Белград на 22 декември, во 20:30 часот, ќе биде отворена мултимедијалната изложба „Непенте – еликсир од Земјата на Сонцето“, посветена на македонско-пајонските бронзи од VIII до VI век п.н.е.",
+   "body": [
+    "Националниот археолошки музеј – Скопје и Македонскиот културно-информативен центар во Белград ја организираат изложбата „Непенте – еликсир од Земјата на Сонцето“. Отворањето е на 22 декември 2026 година во 20:30 часот, а поставката ќе остане во Белград до крајот на јануари.",
+    "Со современ визуелен и мултимедијален пристап изложбата ги толкува македонско-пајонските бронзи од VIII до VI век п.н.е. и нивната симболика, со посебен акцент на улогата и статусот на жената. Авторка на изложбата е Александра Папазовска, а коавторка е Александра Чевреска.",
+    "Поттик за изложбата е Хомеровата „Одисеја“ и напитокот непенте. Преку археолошките наоди таа ја разгледува улогата на афионот во верувањата, обредите и лекувањето кај населението од железното време."
+   ],
+   "facts": [
+    "Период: VIII–VI век п.н.е. (железно време)",
+    "Отворање: 22 декември 2026, 20:30 часот",
+    "Место: Македонски културно-информативен центар, Белград",
+    "Авторка: Александра Папазовска",
+    "Коавторка: Александра Чевреска",
+    "Организатори: Национален археолошки музеј – Скопје и Македонски културно-информативен центар – Белград",
+    "Траење: до крајот на јануари"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/12/bronzi.bmp",
+     "caption": ""
+    }
+   ],
+   "category": "Изложби",
+   "institution": "Национален археолошки музеј – Скопје",
+   "place": "Белград",
+   "site": "",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/multimedijalnata-izlozhba-za-makedonsko-pajonskite/",
+   "source_type": "web",
+   "en": {
+    "title": "Exhibition ‘Nepenthe – Elixir from the Land of the Sun’ travels to Belgrade",
+    "summary": "The multimedia exhibition ‘Nepenthe – Elixir from the Land of the Sun’, devoted to Macedonian-Paeonian bronzes of the 8th to 6th centuries BC, opens at the Macedonian Cultural and Information Centre in Belgrade at 8.30 pm on 22 December.",
+    "body": [
+     "The National Archaeological Museum – Skopje and the Macedonian Cultural and Information Centre in Belgrade are the organisers of the exhibition ‘Nepenthe – Elixir from the Land of the Sun’. It opens at 8.30 pm on 22 December 2026 and will remain in Belgrade until the end of January.",
+     "Using a contemporary visual and multimedia approach, the exhibition interprets Macedonian-Paeonian bronzes of the 8th to 6th centuries BC and their symbolism, with particular emphasis on the role and status of women. The author of the exhibition is Aleksandra Papazovska and the co-author is Aleksandra Čevreska.",
+     "The exhibition takes its inspiration from Homer's Odyssey and the drink nepenthe. Through the archaeological finds it examines the role of opium in the beliefs, rituals and healing practices of the Iron Age population."
+    ],
+    "place": "Belgrade",
+    "site": "",
+    "institution": "National Archaeological Museum – Skopje",
+    "source_name": "Umno.mk",
+    "captions": [
+     ""
+    ]
+   },
+   "ft_tries": 1
+  },
   {
    "id": "v-7b1ac71e",
    "date": "2026-12-17",
