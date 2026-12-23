@@ -1,6 +1,61 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-23",
  "items": [
+  {
+   "id": "v-7638d358",
+   "date": "2026-12-22",
+   "title": "Конзервација и реставрација на уникатната opus sectile декорација од Стоби",
+   "summary": "Националниот конзерваторски центар ја конзервира и реставрира уникатната мозаична декорација во техника opus sectile, изработена на дрвен мебел, пронајдена во Епископската резиденција во Стоби.",
+   "body": [
+    "НУ Национален конзерваторски центар – Скопје изведува конзервација и реставрација на мозаична декорација во техника opus sectile, изработена на дрвен мебел, која е пронајдена во Епископската резиденција на археолошкиот локалитет Стоби. Работата се изведува според договор за соработка со НУ Стоби и е дел од Годишната програма на Министерството за култура и туризам за 2026 година.",
+    "Декорацијата е пронајдена во многу фрагментирана состојба. Работите опфаќаат чистење, повторно составување на декоративните единици, изработка на нови носачи од епоксидна смола и повторно позлатување на проѕирните плочки од кварц.",
+    "Со работата раководат д-р Мишко Тутковски, лиценциран конзерватор на мозаици, и Дафинка Балабанова Алексова, виш конзерватор. Пристапот е заснован на реверзибилност на интервенциите и на подготовка на декорацијата за музејска презентација."
+   ],
+   "facts": [
+    "Локалитет: Стоби, Епископска резиденција",
+    "Предмет: opus sectile декорација на дрвен мебел",
+    "Работи: чистење, составување на декоративните единици, нови носачи од епоксидна смола, позлатување на кварцните плочки",
+    "Тим: д-р Мишко Тутковски, Дафинка Балабанова Алексова",
+    "Институција: НУ Национален конзерваторски центар – Скопје, во соработка со НУ Стоби",
+    "Финансирање: Годишна програма на Министерството за култура и туризам за 2026",
+    "Датум: 22 декември 2026"
+   ],
+   "images": [
+    {
+     "src": "https://heritage.gov.mk/wp-content/uploads/2026/12/mozaik-5.png",
+     "caption": ""
+    },
+    {
+     "src": "https://heritage.gov.mk/wp-content/gallery/intarzija_22122026/mozaik-.PNG",
+     "caption": ""
+    }
+   ],
+   "category": "Заштита и конзервација",
+   "institution": "НУ Национален конзерваторски центар – Скопје",
+   "place": "Стоби",
+   "site": "Стоби",
+   "source_name": "НУ Национален конзерваторски центар (веб-страница)",
+   "source_url": "https://heritage.gov.mk/2026/12/22/%d0%ba%d0%be%d0%bd%d0%b7%d0%b5%d1%80%d0%b2%d0%b0%d1%86%d0%b8%d1%98%d0%b0-%d0%b8-%d1%80%d0%b5%d1%81%d1%82%d0%b0%d0%b2%d1%80%d0%b0%d1%86%d0%b8%d1%98%d0%b0-%d0%bd%d0%b0-%d1%83%d0%bd%d0%b8%d0%ba%d0%b0/",
+   "source_type": "web",
+   "en": {
+    "title": "Conservation and restoration of the unique opus sectile decoration from Stobi",
+    "summary": "The National Conservation Centre is conserving and restoring a unique mosaic decoration in the opus sectile technique, made on wooden furniture and found in the Episcopal Residence at Stobi.",
+    "body": [
+     "NI National Conservation Centre – Skopje is carrying out the conservation and restoration of a mosaic decoration in the opus sectile technique, made on wooden furniture, which was found in the Episcopal Residence at the archaeological site of Stobi. The work is being carried out under a cooperation agreement with NI Stobi and is part of the Ministry of Culture and Tourism's Annual Programme for 2026.",
+     "The decoration was found in a highly fragmented state. The work includes cleaning, reassembling the decorative units, making new epoxy resin supports and re-gilding the transparent quartz tiles.",
+     "The work is led by Dr Miško Tutkovski, a licensed mosaic conservator, and Dafinka Balabanova Aleksova, senior conservator. The approach is based on the reversibility of the interventions and on preparing the decoration for museum display."
+    ],
+    "place": "Stobi",
+    "site": "Stobi",
+    "institution": "NI National Conservation Centre – Skopje",
+    "source_name": "NI National Conservation Centre (website)",
+    "captions": [
+     "",
+     ""
+    ]
+   },
+   "ft_tries": 1
+  },
   {
    "id": "v-96058cff",
    "date": "2026-12-21",
