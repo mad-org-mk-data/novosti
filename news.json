@@ -1,6 +1,54 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-30",
  "items": [
+  {
+   "id": "v-39520ed3",
+   "date": "2026-12-29",
+   "title": "Почина археологот д-р Бранислав Ристески",
+   "summary": "Почина д-р Бранислав Ристески (1959–2026), научен советник и поранешен директор на Институтот за старословенска култура – Прилеп, истакнат истражувач на средновековната керамика.",
+   "body": [
+    "Институтот за старословенска култура – Прилеп соопшти дека почина археологот д-р Бранислав Ристески (1959–2026), научен советник и поранешен директор на Институтот. Роден е во Прилеп, а во Институтот работел од 1988 година, каде што го поминал целиот свој работен век. Директор на Институтот бил во два мандата (2005–2009 и 2018–2022), а бил и главен уредник на списанието „Balcanoslavica“.",
+    "Неговиот главен истражувачки интерес била средновековната керамика, со која почнал да се занимава уште за време на магистерските студии, а на истата тема докторирал во 2002 година. Неговата монографија за средновековната керамика на централниот Балкан (VII–XIV век) се смета за едно од најзначајните изданија во средновековната археологија во Македонија. Објавил и бројни научни трудови и монографии за локалитетот Св. Андониј во Градешница.",
+    "Раководел со археолошки истражувања на Маркови Кули, Трескавец, Зрзе и манастирскиот комплекс Св. Никола во селото Манастир (Мариово), како и со истражувачки проект за доцноантичките и средновековните населби во северна Пелагонија, Мариово и Пореч."
+   ],
+   "facts": [
+    "Лице: д-р Бранислав Ристески (1959–2026)",
+    "Институција: Институт за старословенска култура – Прилеп",
+    "Функции: научен советник; директор 2005–2009 и 2018–2022; главен уредник на „Balcanoslavica“",
+    "Истражувања: Маркови Кули, Трескавец, Зрзе, Св. Никола – с. Манастир (Мариово)",
+    "Област: средновековна керамика"
+   ],
+   "images": [
+    {
+     "src": "https://umno.mk/wp-content/uploads/2026/12/br-1.jpg",
+     "caption": "Фото: Институт за старословенска култура"
+    }
+   ],
+   "category": "Друго",
+   "institution": "ЈНУ Институт за старословенска култура – Прилеп",
+   "place": "Прилеп",
+   "site": "",
+   "source_name": "Умно.мк",
+   "source_url": "https://umno.mk/pochina-arheologot-d-r-branislav-risteski/",
+   "source_type": "web",
+   "ft_tries": 1,
+   "en": {
+    "title": "Archaeologist Dr Branislav Risteski has died",
+    "summary": "Dr Branislav Risteski (1959–2026), research adviser and former director of the Institute of Old Slavonic Culture – Prilep and a leading researcher of medieval pottery, has died.",
+    "body": [
+     "The Institute of Old Slavonic Culture – Prilep has announced the death of the archaeologist Dr Branislav Risteski (1959–2026), research adviser and former director of the Institute. Born in Prilep, he joined the Institute in 1988 and spent his entire working life there. He served two terms as director (2005–2009 and 2018–2022) and was editor-in-chief of the journal Balcanoslavica.",
+     "His main research interest was medieval pottery, which he began studying during his master's degree; he earned his doctorate on the same subject in 2002. His monograph on medieval pottery in the central Balkans (7th–14th centuries) is regarded as one of the most important publications in medieval archaeology in Macedonia. He also published numerous papers and monographs on the site of Sv. Andonij in Gradešnica.",
+     "He directed archaeological excavations at Markovi Kuli, Treskavec, Zrze and the monastery complex of Sv. Nikola in the village of Manastir (Mariovo), as well as a research project on Late Antique and medieval settlements in northern Pelagonia, Mariovo and Poreče."
+    ],
+    "place": "Prilep",
+    "site": "",
+    "institution": "PSI Institute of Old Slavonic Culture – Prilep",
+    "source_name": "Umno.mk",
+    "captions": [
+     "Photo: Institute of Old Slavonic Culture"
+    ]
+   }
+  },
   {
    "id": "v-7638d358",
    "date": "2026-12-22",
